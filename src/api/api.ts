@@ -110,7 +110,7 @@ const request = async <T>(
 
   if(auth){
     const token = getToken();
-    if(!token) throw new Error ('Not authenticated');
+    if(!token) throw new ApiError ('Not authenticated', 401);
     headers.Authorization = `Bearer ${token}`;
   }
 
