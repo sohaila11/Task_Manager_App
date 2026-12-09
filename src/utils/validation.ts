@@ -1,7 +1,13 @@
-import type { LoginData, RegisterData, } from "../api/auth";
+import type { LoginData, RegisterData } from "../api/auth";
+import type { CreateTaskData } from "../types/api";
 
 export type LoginErrors = Partial<Record<keyof LoginData, string>>;
 export type RegisterErrors = Partial<Record<keyof RegisterData, string>>;
+export type ProjectErrors = {name?: string};
+export type TaskErrors = Partial<Record<keyof CreateTaskData, string>>;
+
+export const MAX_TASK_TITLE=100;
+export const MAX_PROJECT_NAME= 60;
 
 const EmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -45,5 +51,33 @@ export const validateRegister = ({name, email, password}: RegisterData, ConfirmP
     errors.password = "Passwords do not match";
   }
 
+  return errors;
+};
+
+export const validateProject=({name}: {name: string}): ProjectErrors =>{
+  const errors: ProjectErrors ={};
+  const trimmed = name.trim();
+
+  if(!trimmed){
+    errors.name = "Project name is required";
+  }else if (trimmed.length > MAX_PROJECT_NAME){
+    errors.name = `Project name must be at most ${MAX_PROJECT_NAME} characters`;
+  }
+  return errors;
+}
+
+export const validateTask = ({ title, due_date}: {title: string; due_date: string}): TaskErrors =>{
+  const errors: TaskErrors = {};
+  const trimmed =title.trim();
+
+  if(!trimmed){
+    errors.title = "Title is required";
+  }else if (trimmed.length > MAX_TASK_TITLE){
+    errors.title= ` Title must be at most ${MAX_TASK_TITLE} characters`;
+  }
+
+  if(due_date && !/^\d{4}-\d{2}-\d{2}$/.test(due_date)){
+    errors.due_date = "Enter a valid date";
+  }
   return errors;
 };

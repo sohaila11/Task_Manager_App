@@ -4,7 +4,7 @@
 // ── Types ────────────────────────────────────────────────────────────────────
 
 export interface User {
-  id: number;
+  id: string;
   name: string;
   email: string;
 }
@@ -52,7 +52,7 @@ export const registerUser = async ({
   }
 
   const user: FakeUser = {
-    id: Date.now(),
+    id: Date.now().toString(),
     name: name,
     email,
     password,

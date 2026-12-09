@@ -1,4 +1,4 @@
-import { ApiError } from '../types/api';
+import { ApiError, ProjectDetails, CreateTaskData, TaskFilterParams, UpdateTaskData, Task } from '../types/api';
 import { AuthResponse, LoginData, RegisterData, User } from './auth';
 // API Client - Student Exercise
 //
@@ -69,6 +69,26 @@ const USER_KEY = 'tf_user'
 // IMPORTANT:
 // After creating these types, replace the temporary "unknown" types below
 // with your proper TypeScript types.
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  owner_id: string;
+  created_at: string;
+  task_count: number;
+  done_count: number;
+}
+
+export interface CreateProjectData {
+  name: string;
+  description?: string;
+}
+
+export interface UpdateProjectData {
+  name?: string;
+  description?: string;
+}
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -273,9 +293,7 @@ export const isAuthenticated = (): boolean => {
   // TODO:
   // The user is authenticated only when
   // both token and user exist.
-  Boolean(getToken() && getMe());
-
-  return false;
+  return Boolean(getToken() && getMe());
 };
 
 
@@ -306,7 +324,7 @@ const saveSession = ({ token, user }: AuthResponse): void => {
 // TODO 6: Projects API
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const fetchProjects = async (): Promise<unknown[]> => {
+export const fetchProjects = async (): Promise<Project[]> => {
   // TODO:
   // Replace "unknown[]" with the proper type.
   //
@@ -320,40 +338,42 @@ export const fetchProjects = async (): Promise<unknown[]> => {
   //
   // Return ONLY the projects array.
 
-  throw new Error('TODO: Implement fetchProjects()');
+  const response = await get<{ projects: Project[] }>('/projects');
+  return response.projects;
 };
 
 
 export const createProject = async (
-  data: unknown,
-): Promise<unknown> => {
+  data: CreateProjectData,
+): Promise<Project> => {
   // TODO:
   // Add correct TypeScript types.
   //
   // POST /projects
 
-  throw new Error('TODO: Implement createProject()');
+  const project = await post<Project>('/projects', data);
+  return project;
 };
 
 
 export const fetchProject = async (
   id: string,
-): Promise<unknown> => {
+): Promise<ProjectDetails> => {
   // TODO:
   // GET /projects/:id
 
-  throw new Error('TODO: Implement fetchProject()');
+  return  get<ProjectDetails>(`/projects/${id}`);
 };
 
 
 export const updateProject = async (
   id: string,
-  data: unknown,
-): Promise<unknown> => {
+  data: UpdateProjectData,
+): Promise<Project> => {
   // TODO:
   // PATCH /projects/:id
 
-  throw new Error('TODO: Implement updateProject()');
+ return patch<Project>(`/projects/${id}`, data);
 };
 
 
@@ -363,7 +383,7 @@ export const deleteProject = async (
   // TODO:
   // DELETE /projects/:id
 
-  throw new Error('TODO: Implement deleteProject()');
+  await del(`/projects/${id}`);
 };
 
 
@@ -373,8 +393,8 @@ export const deleteProject = async (
 
 export const fetchTasks = async (
   projectId: string,
-  filters: Record<string, string> = {},
-): Promise<unknown[]> => {
+  filters: TaskFilterParams= {},
+): Promise<Task[]> => {
   // TODO:
   // Replace temporary types with your Task and TaskFilters types.
   //
@@ -388,33 +408,41 @@ export const fetchTasks = async (
   //
   // Do NOT add undefined filter values.
 
-  throw new Error('TODO: Implement fetchTasks()');
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) params.set(key, value);
+  });
+
+  const query = params.toString();
+
+  const response = await get<{ tasks: Task[]}>(
+    `/projects/${projectId}/tasks${query ? `?${query}` : ''}`
+  );
+  return response.tasks;
 };
 
 
 export const createTask = async (
   projectId: string,
-  data: unknown,
-): Promise<unknown> => {
+  data: CreateTaskData,
+): Promise<Task> => {
   // TODO:
   // POST /projects/:projectId/tasks
   //
   // Replace the temporary types.
-
-  throw new Error('TODO: Implement createTask()');
+  return post<Task>(`/projects/${projectId}/tasks` , data);
 };
 
 
 export const updateTask = async (
   taskId: string,
-  data: unknown,
-): Promise<unknown> => {
+  data: UpdateTaskData,
+): Promise<Task> => {
   // TODO:
   // PATCH /tasks/:taskId
   //
   // Replace the temporary types.
-
-  throw new Error('TODO: Implement updateTask()');
+  return patch<Task>(`/tasks/${taskId}`, data);
 };
 
 
@@ -424,5 +452,5 @@ export const deleteTask = async (
   // TODO:
   // DELETE /tasks/:taskId
 
-  throw new Error('TODO: Implement deleteTask()');
+  await del(`/tasks/${taskId}`);
 };
