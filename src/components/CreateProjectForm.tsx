@@ -1,6 +1,6 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import { ProjectErrors, validateProject } from "../utils/validation";
-import { CreateProjectData } from "../api/api";
+import { CreateProjectData } from "../types/api";
 import { FieldErrors } from "../types/api";
 
  interface Props {

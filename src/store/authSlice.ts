@@ -1,6 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { LoginData , User,  RegisterData } from '../api/auth';
-import { FieldErrors } from '../types/api';
+import { FieldErrors, LoginData, User,  RegisterData } from '../types/api';
 import { loginUser , getMe, logout as clearSession, registerUser } from '../api/api';
 
 interface AuthState {

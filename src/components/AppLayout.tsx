@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { addProject, clearCreateError, loadProjects } from "../store/projectsSlice";
 import { computeStats, getProjectColor } from "../utils/projectStats";
-import { CreateProjectData } from "../api/api";
+import { CreateProjectData } from "../types/api";
 import { logout } from "../store/authSlice";
 import NewProjectModal from "./NewProjectModal";
 

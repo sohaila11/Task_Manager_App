@@ -2,7 +2,7 @@ import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { useMemo } from "react";
 import { clearDeleteError, loadProjects, removeProject } from "../store/projectsSlice";
 import { computeStats } from "../utils/projectStats";
-import { Project } from "../api/api";
+import { Project } from "../types/api";
 import StatsRow from "../components/StateRow";
 import ProjectCard from "../components/ProjectCard";
 

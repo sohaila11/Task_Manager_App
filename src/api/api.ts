@@ -1,5 +1,7 @@
-import { ApiError, ProjectDetails, CreateTaskData, TaskFilterParams, UpdateTaskData, Task } from '../types/api';
-import { AuthResponse, LoginData, RegisterData, User } from './auth';
+import {
+  ApiError, AuthResponse, CreateProjectData, CreateTaskData, LoginData, Project,
+  ProjectDetails, RegisterData, Task, TaskFilterParams, UpdateProjectData, UpdateTaskData, User,
+} from '../types/api';
 // API Client - Student Exercise
 //
 // API base: http://localhost:4000
@@ -70,27 +72,6 @@ const USER_KEY = 'tf_user'
 // After creating these types, replace the temporary "unknown" types below
 // with your proper TypeScript types.
 
-export interface Project {
-  id: string;
-  name: string;
-  description: string;
-  owner_id: string;
-  created_at: string;
-  task_count: number;
-  done_count: number;
-}
-
-export interface CreateProjectData {
-  name: string;
-  description?: string;
-}
-
-export interface UpdateProjectData {
-  name?: string;
-  description?: string;
-}
-
-
 // ─────────────────────────────────────────────────────────────────────────────
 // TODO 2: Authentication token
 // ─────────────────────────────────────────────────────────────────────────────
@@ -107,7 +88,7 @@ const getToken = (): string | null => {
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 const request = async <T>(
-  method: string,
+  method: HttpMethod,
   path: string,
   body?: unknown,
   auth = true,

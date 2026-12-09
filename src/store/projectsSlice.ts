@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createProject, CreateProjectData, deleteProject, fetchProjects, Project } from "../api/api";
-import { FieldErrors } from "../types/api";
+import { createProject, deleteProject, fetchProjects } from "../api/api";
+import { CreateProjectData, FieldErrors, Project } from "../types/api";
 import { Failure, toFailure } from "./failure";
 import { logout } from "./authSlice";
 

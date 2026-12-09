@@ -1,4 +1,4 @@
-import { Project } from '../api/api';
+import { Project } from '../types/api';
 
 export interface ProjectStats {
     projects: number;

@@ -1,6 +1,5 @@
 import { useEffect } from "react";
-import { CreateProjectData } from "../api/api";
-import { FieldErrors } from "../types/api";
+import { FieldErrors, CreateProjectData } from "../types/api";
 import CreateProjectForm from "./CreateProjectForm";
 
 interface Props {

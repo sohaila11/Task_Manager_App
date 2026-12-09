@@ -1,5 +1,4 @@
-import type { LoginData, RegisterData } from "../api/auth";
-import type { CreateTaskData } from "../types/api";
+import type { CreateTaskData, LoginData, RegisterData } from "../types/api";
 
 export type LoginErrors = Partial<Record<keyof LoginData, string>>;
 export type RegisterErrors = Partial<Record<keyof RegisterData, string>>;

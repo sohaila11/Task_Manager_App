@@ -1,5 +1,5 @@
 import { getProgress, getProjectColor } from "../utils/projectStats";
-import type { Project } from '../api/api';
+import type { Project } from '../types/api';
 import { Link } from "react-router-dom";
 
 interface Props {

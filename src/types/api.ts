@@ -1,4 +1,45 @@
-import type{ Project } from "../api/api";
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface LoginData{
+  email:string,
+  password: string;
+}
+
+export interface RegisterData {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword?: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  owner_id: string;
+  created_at: string;
+  task_count:number;
+  done_count: number;
+}
+
+export interface CreateProjectData {
+  name?: string;
+  description?: string;
+}
+
+export interface UpdateProjectData {
+  name?: string;
+  description?: string;
+}
 
 export type FieldErrors = Record<string, string>;
 

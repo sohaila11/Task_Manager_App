@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, UnknownAction } from "@reduxjs/toolkit";
-import { createTask, deleteTask, fetchProject, Project, updateTask } from "../api/api";
-import { FieldErrors, ProjectDetails, Task, CreateTaskData, UpdateTaskData, TaskFilterParams, TaskStatus } from "../types/api";
+import { createTask, deleteTask, fetchProject, updateTask } from "../api/api";
+import { FieldErrors, ProjectDetails, Project, Task, CreateTaskData, UpdateTaskData, TaskFilterParams, TaskStatus } from "../types/api";
 import { Failure, toFailure } from "./failure";
 import { logout } from "./authSlice";
 
