@@ -1,18 +1,13 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, UnknownAction } from '@reduxjs/toolkit';
 import { FieldErrors, LoginData, User,  RegisterData } from '../types/api';
 import { loginUser , getMe, logout as clearSession, registerUser } from '../api/api';
+import { Failure, toFailure } from './failure';
 
 interface AuthState {
     user: User| null;
     loading: boolean;
     error: string | null;
     fieldErrors: FieldErrors | null;
-}
-
-interface LoginFailure {
-    status: number | null;
-    message: string;
-    fields?: FieldErrors;
 }
 
 const initialState: AuthState = {
@@ -22,34 +17,26 @@ const initialState: AuthState = {
     fieldErrors: null,
 };
 
-export const login = createAsyncThunk<User,LoginData, {rejectValue:LoginFailure}>(
+export const login = createAsyncThunk<User,LoginData, {rejectValue:Failure}>(
     'auth/login',
     async (data, { rejectWithValue }) => {
         try {
-            const respone = await loginUser(data);
-            return respone.user;
+            const response = await loginUser(data);
+            return response.user;
         } catch (err: any) {
-            return rejectWithValue({
-                status: err.status ??null,
-                message: err.message,
-                fields: err.fields,
-            });
+           return rejectWithValue(toFailure(err));
         }
     }
 );
 
-export const register = createAsyncThunk<User, RegisterData , { rejectValue: LoginFailure }>(
+export const register = createAsyncThunk<User, RegisterData , { rejectValue: Failure }>(
     'auth/register',
     async (data, { rejectWithValue }) => {
         try {
             const response = await registerUser(data);
             return response.user;
         } catch (err: any) {
-            return rejectWithValue({
-                status: err.status ?? null,
-                message: err.message,
-                fields: err.fields,
-            });
+           return rejectWithValue(toFailure(err));
         }
     }
 );
@@ -59,7 +46,6 @@ const authSlice = createSlice({
     initialState: initialState,
     reducers:{
         logout(state){
-            clearSession();
             state.user=null;
 
         },
@@ -102,6 +88,18 @@ const authSlice = createSlice({
             
     },
 });
+
+type Dispatch = (action: UnknownAction) => unknown;
+export const signOut = (dispatch: Dispatch): void => {
+    clearSession();
+    dispatch(logout());
+}
+
+export const fail = (err: unknown, dispatch: Dispatch): Failure => {
+    const failure = toFailure(err);
+    if(failure.status === 401) signOut(dispatch);
+    return failure;
+};
 
 export const { logout, clearError } = authSlice.actions;
 export default authSlice.reducer;

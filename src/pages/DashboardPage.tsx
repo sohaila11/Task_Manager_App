@@ -6,7 +6,7 @@ import { Project } from "../types/api";
 import StatsRow from "../components/StateRow";
 import ProjectCard from "../components/ProjectCard";
 
-const dashboardPage = () =>{
+const DashboardPage = () =>{
    const dispatch = useAppDispatch();
    const { items, status, error, deleteError}=
    useAppSelector(state => state.projects);
@@ -55,7 +55,7 @@ const dashboardPage = () =>{
       </h2>
       {items.length === 0 ? (
          <div className="state-box">
-            <p>No projects yet. CLick &quot;+ New Project&quot; to create your first one.</p>
+            <p>No projects yet. Click &quot;+ New Project&quot; to create your first one.</p>
          </div>
       ) : (
         <ul className="project-grid">
@@ -68,4 +68,4 @@ const dashboardPage = () =>{
    );
 }
 
-export default dashboardPage;
+export default DashboardPage;

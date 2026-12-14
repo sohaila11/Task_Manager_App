@@ -1,8 +1,8 @@
-import { createAsyncThunk, createSlice, UnknownAction } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { createTask, deleteTask, fetchProject, updateTask } from "../api/api";
 import { FieldErrors, ProjectDetails, Project, Task, CreateTaskData, UpdateTaskData, TaskFilterParams, TaskStatus } from "../types/api";
-import { Failure, toFailure } from "./failure";
-import { logout } from "./authSlice";
+import { Failure } from "./failure";
+import { logout, fail } from "./authSlice";
 
 type LoadStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
 
@@ -29,12 +29,6 @@ const initialState: TaskState={
     saveFieldErrors: null,
     actionError: null,
 };
-
-const fail = (err: unknown, dispatch: (action: UnknownAction)=> unknown): Failure => {
-    const failure = toFailure(err);
-    if(failure.status === 401) dispatch(logout());
-    return failure;
-}
 
 const byCreatedAt = (a: Task, b:Task) => a.created_at.localeCompare(b.created_at);
 

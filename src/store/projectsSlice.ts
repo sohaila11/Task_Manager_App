@@ -1,8 +1,8 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { createProject, deleteProject, fetchProjects } from "../api/api";
 import { CreateProjectData, FieldErrors, Project } from "../types/api";
-import { Failure, toFailure } from "./failure";
-import { logout } from "./authSlice";
+import { Failure } from "./failure";
+import { fail, logout } from "./authSlice";
 
 type LoadStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
 
@@ -34,20 +34,18 @@ export const loadProjects = createAsyncThunk<Project[], void, {rejectValue: Fail
         try {
             return await fetchProjects();
         } catch (err) {
-            const failure = toFailure(err);
-            if(failure.status === 401) dispatch(logout());
-            return rejectWithValue (failure);
+            return rejectWithValue (fail(err, dispatch));
         }
     },
 );
 
 export const addProject= createAsyncThunk<Project, CreateProjectData, {rejectValue: Failure}>(
     'projects/add',
-    async (data, {rejectWithValue}) => {
+    async (data, { dispatch, rejectWithValue}) => {
         try{
             return await createProject(data);
         } catch (err){
-            return rejectWithValue(toFailure(err));
+            return rejectWithValue(fail(err, dispatch));
 
         }
     },
@@ -59,9 +57,7 @@ export const removeProject = createAsyncThunk<void, Project,{rejectValue:Failure
         try {
             await deleteProject(project.id);
         } catch (err){
-            const failure = toFailure(err);
-            if (failure.status === 401) dispatch(logout());
-            return rejectWithValue (failure);
+            return rejectWithValue (fail(err, dispatch));
         }
     },
 );
@@ -98,7 +94,7 @@ const projectsSlice = createSlice ({
             state.status = 'succeeded';
         });
         builder.addCase(loadProjects.rejected, (state, action)=>{
-             state.error = action.payload?.message || 'Could not load projects.';
+            state.error = action.payload?.message || 'Could not load projects.';
             state.status = 'failed';
         });
         builder.addCase(addProject.pending,(state)=>{
@@ -123,7 +119,7 @@ const projectsSlice = createSlice ({
             const project = action.meta.arg;
             if (action.payload?.status === 404) return;
             state.items.push(project);
-            state.deleteError = `Could not delete "${projectsSlice.name}"`;
+            state.deleteError = `Could not delete projects"`;
         });
 
         builder.addCase(logout, ()=> initialState);
@@ -132,5 +128,6 @@ const projectsSlice = createSlice ({
 
 export const {clearDeleteError, clearCreateError, syncProjectCounts}= projectsSlice.actions;
 export default projectsSlice.reducer;
+
 
 

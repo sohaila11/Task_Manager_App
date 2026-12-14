@@ -77,7 +77,7 @@ const USER_KEY = 'tf_user'
 // ─────────────────────────────────────────────────────────────────────────────
 
 const getToken = (): string | null => {
-    return localStorage.getItem(TOKEN_KEY);;
+    return localStorage.getItem(TOKEN_KEY);
 };
 
 
@@ -266,7 +266,6 @@ export const getMe = (): User | null => {
   } catch {
     return null;
   }           
-  return null;
 };
 
 

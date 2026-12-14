@@ -260,7 +260,7 @@ const createId = (): string => {
   // Hint:
   // You can use Date.now() + a random value.
 
-  return `id-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  return `id-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 };
 
 const getCurrentDate = (): string => {
@@ -380,8 +380,6 @@ const validationError = (fields: ValidationFields) => {
   // }
   //
   // HTTP status: 400
-
-  void fields;
 
   return HttpResponse.json(
     { error: 'validation failed', fields },
@@ -574,14 +572,7 @@ export const handlers = [
     if (!user) return unauthorized();
 
     const projects = Db.projects.filter(p => p.owner_id === user.id)
-    .map((p) => {
-      const tasks = Db.tasks.filter(t => t.project_id === p.id);
-      return {
-        ...p,
-        task_count: tasks.length,
-        done_count:tasks.filter(t=>t.status === 'done').length,
-      };
-    });
+    .map(withCounts);
 
     return HttpResponse.json({ projects });
   }),
@@ -609,7 +600,7 @@ export const handlers = [
     const name = (body.name ?? '').trim();
     const description = (body.description ?? '').trim();
 
-    if(!name) return validationError({name:'is required'});
+    if(!name) return validationError({name:'Project name is required'});
 
     const project: Project ={
       id: createId(),
@@ -649,12 +640,7 @@ export const handlers = [
 
     const tasks = Db.tasks.filter(t => t.project_id === project.id);
 
-    return HttpResponse.json({
-      ...project,
-      task_count: tasks.length,
-      done_count: tasks.filter((t)=> t.status === 'done').length,
-      tasks,
-    });
+    return HttpResponse.json({...withCounts(project), tasks });
   }),
 
   // PATCH /projects/:id
@@ -874,7 +860,7 @@ export const handlers = [
     const user = getUser(request);
     if (!user) return unauthorized();
 
-    const task = Db.tasks.find(t=> t.id == getParam(params.id));
+    const task = Db.tasks.find(t=> t.id === getParam(params.id));
     if(!task) return notFound();
 
     const project = Db.projects.find(p => p.id === task.project_id);

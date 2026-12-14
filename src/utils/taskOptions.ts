@@ -8,8 +8,8 @@ export const STATUS_OPTIONS: { value: TaskStatus; label: string } [] = [
 
 export const PRIORITY_OPTIONS: { value: TaskPriority; label: string }[] = [
     { value: 'high', label: 'High' },
-    { value: 'medium', label: 'medium'},
-    { value: 'low', label: 'low' },
+    { value: 'medium', label: 'Medium'},
+    { value: 'low', label: 'Low' },
 ];
 
 export const PRIORITY_ICONS: Record<TaskPriority, string> = {

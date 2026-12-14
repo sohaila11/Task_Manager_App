@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { addProject, clearCreateError, loadProjects } from "../store/projectsSlice";
 import { computeStats, getProjectColor } from "../utils/projectStats";
 import { CreateProjectData } from "../types/api";
-import { logout } from "../store/authSlice";
+import { signOut } from "../store/authSlice";
 import NewProjectModal from "./NewProjectModal";
 
 const linkClass = ({isActive}: {isActive: boolean})=>
@@ -47,7 +47,7 @@ const AppLayout = () => {
     };
 
     const handleLogout = () => {
-        dispatch(logout());
+        signOut(dispatch);
         navigate('/login');
     };
 
