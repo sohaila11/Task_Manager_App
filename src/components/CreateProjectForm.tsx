@@ -1,7 +1,6 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import { ProjectErrors, validateProject } from "../utils/validation";
-import { CreateProjectData } from "../types/api";
-import { FieldErrors } from "../types/api";
+import { CreateProjectData, FieldErrors } from "../types/api";
 
  interface Props {
         onCreate:(data: CreateProjectData)=> Promise <boolean>;

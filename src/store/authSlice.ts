@@ -23,7 +23,7 @@ export const login = createAsyncThunk<User,LoginData, {rejectValue:Failure}>(
         try {
             const response = await loginUser(data);
             return response.user;
-        } catch (err: any) {
+        } catch (err) {
            return rejectWithValue(toFailure(err));
         }
     }
@@ -35,7 +35,7 @@ export const register = createAsyncThunk<User, RegisterData , { rejectValue: Fai
         try {
             const response = await registerUser(data);
             return response.user;
-        } catch (err: any) {
+        } catch (err) {
            return rejectWithValue(toFailure(err));
         }
     }

@@ -32,7 +32,7 @@ export interface Project {
 }
 
 export interface CreateProjectData {
-  name?: string;
+  name: string;
   description?: string;
 }
 

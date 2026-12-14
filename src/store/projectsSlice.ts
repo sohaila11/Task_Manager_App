@@ -109,7 +109,7 @@ const projectsSlice = createSlice ({
         builder.addCase(addProject.rejected, (state, action)=>{
             state.creating = false;
             if (action.payload?.fields) state.createFieldErrors = action.payload.fields;
-            else state.createError = action.payload?.message || 'Could not create the projects.';
+            else state.createError = action.payload?.message || `Could not delete project.`;
         });
         builder.addCase(removeProject.pending,(state,action)=>{
             state.items = state.items.filter((p)=> p.id !== action.meta.arg.id);
@@ -119,7 +119,7 @@ const projectsSlice = createSlice ({
             const project = action.meta.arg;
             if (action.payload?.status === 404) return;
             state.items.push(project);
-            state.deleteError = `Could not delete projects"`;
+            state.deleteError = `Could not delete "${project.name}"`;
         });
 
         builder.addCase(logout, ()=> initialState);

@@ -260,7 +260,7 @@ const createId = (): string => {
   // Hint:
   // You can use Date.now() + a random value.
 
-  return `id-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  return `id-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 };
 
 const getCurrentDate = (): string => {
@@ -596,7 +596,7 @@ export const handlers = [
     const user = getUser(request);
     if(!user) return unauthorized();
 
-    const body = await request.json() as CreateProjectRequest;
+    const body = (await request.json().catch(() => ({}))) as CreateProjectRequest;
     const name = (body.name ?? '').trim();
     const description = (body.description ?? '').trim();
 
