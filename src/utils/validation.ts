@@ -28,7 +28,7 @@ export const validateLogin = ({email, password}: LoginData): LoginErrors => {
   return errors;
 };
  
-export const validateRegister = ({name, email, password}: RegisterData, ConfirmPassword?: string): RegisterErrors => {
+export const validateRegister = ({name, email, password, confirmPassword}: RegisterData): RegisterErrors => {
   const errors: RegisterErrors = {};
 
   if (!name.trim()) {
@@ -46,8 +46,10 @@ export const validateRegister = ({name, email, password}: RegisterData, ConfirmP
   }else if (password.length < 6) {
     errors.password = "Password must be at least 6 characters";
   }
-  if (ConfirmPassword !== undefined && password !== ConfirmPassword) {
-    errors.password = "Passwords do not match";
+  if (!confirmPassword) {
+    errors.confirmPassword = "Please confirm your password";
+  } else if (password !== confirmPassword) {
+    errors.confirmPassword = "Passwords do not match";
   }
 
   return errors;
