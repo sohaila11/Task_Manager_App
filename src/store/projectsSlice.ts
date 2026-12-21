@@ -109,7 +109,7 @@ const projectsSlice = createSlice ({
         builder.addCase(addProject.rejected, (state, action)=>{
             state.creating = false;
             if (action.payload?.fields) state.createFieldErrors = action.payload.fields;
-            else state.createError = action.payload?.message || `Could not delete project.`;
+            else state.createError = action.payload?.message || `Could not create project.`;
         });
         builder.addCase(removeProject.pending,(state,action)=>{
             state.items = state.items.filter((p)=> p.id !== action.meta.arg.id);

@@ -1,14 +1,13 @@
-import { useNavigate ,Navigate, Link } from 'react-router-dom';
-import '../index.scss';
-import { useState, ChangeEvent, FormEvent, useEffect } from 'react';
+import {  Navigate, Link } from 'react-router-dom';
+import { useState, type ChangeEvent, useEffect, FormEvent } from 'react';
 import {validateLogin, type LoginErrors} from '../utils/validation';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { login, clearError } from '../store/authSlice';
+import '../index.scss';
 
 
 const LoginPage = () => {
     const dispatch = useAppDispatch();
-    const navigate = useNavigate();
     const [formData, setFormData] = useState({ email: '', password: '' });
     const { user, loading, error: formError, fieldErrors } = useAppSelector((state) => state.auth);
     const [validationErrors, setValidationErrors] = useState<LoginErrors>({});
@@ -34,19 +33,14 @@ const LoginPage = () => {
     const validation = validateLogin(formData);
     setValidationErrors(validation);
     if (Object.keys(validation).length > 0) return;
-
-  const result =await dispatch(
-    login({email:formData.email, password:formData.password}),
-  );
-  if (login.fulfilled.match(result)) {
-    navigate('/dashboard', { replace: true });
-  }
-}
+    
+    dispatch(login(formData));
+    }
 
 
     return (
         <main className="auth-page">
-            <form className="auth-card" onSubmit={handleSubmit}>
+            <form className="auth-card" onSubmit={handleSubmit} noValidate>
                 <h1 className="auth-title">Sign in</h1>
                 <p className='auth-subtitle'> Task Flow</p>
                 <p>Continue to your work space</p>

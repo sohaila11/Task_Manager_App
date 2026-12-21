@@ -513,7 +513,7 @@ export const handlers = [
     // 5. Generate authentication token.
     // 6. Return token + PublicUser.
 
-     const body = (await request.json().catch(() => ({}))) as LoginRequest;
+    const body = (await request.json().catch(() => ({}))) as LoginRequest;
     const email = (body.email?? '').trim().toLowerCase();
     const password = body.password ?? '';
 

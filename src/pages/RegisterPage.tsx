@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { RegisterErrors, validateRegister } from "../utils/validation";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { clearError, register } from "../store/authSlice";
 
 
 const RegisterPage = () => {
 
 const dispatch = useAppDispatch();
-const navigate = useNavigate();
 
 useEffect(() => {
  dispatch(clearError());
@@ -44,17 +43,13 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
    setValidationErrors(validation);
    if (Object.keys(validation).length > 0) return;
 
-   const result = await dispatch(
+    dispatch(
      register({ 
        name: formData.name.trim(),
        email: formData.email.trim(),
        password: formData.password,
-       confirmPassword: formData.confirmPassword
      })
    );
-   if (register.fulfilled.match(result)) {
-       navigate('/login', { replace: true });
-     }
 };
 
 
@@ -84,7 +79,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
           <input type="password" id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange}/>
           </div>
           {errors.confirmPassword && (<div className="field-error">{errors.confirmPassword}</div>)}
-          <button className="btn-primary" type="submit">Sign up</button>
+          <button className="btn-primary" type="submit" disabled={loading}>{loading ? 'Signing up...': 'Sign up'}</button>
           <p className="auth-footer">Already have an account? <Link to="/login">Sign in</Link></p>
         </form>
     </main>
