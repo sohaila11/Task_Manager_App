@@ -5,7 +5,8 @@ import { addProject, clearCreateError, loadProjects } from "../store/projectsSli
 import { computeStats, getProjectColor } from "../utils/projectStats";
 import { CreateProjectData } from "../types/api";
 import { signOut } from "../store/authSlice";
-import NewProjectModal from "./NewProjectModal";
+import Modal from "./Modal";
+import CreateProjectForm from "./CreateProjectForm";
 
 const linkClass = ({isActive}: {isActive: boolean})=>
     `sidebar-link${isActive ? ' active' : ''}`;
@@ -130,14 +131,15 @@ const AppLayout = () => {
                 </div>    
 
                 {showCreate && (
-                    <NewProjectModal
-                    onClose={closeCreate} 
+                    <Modal title="New project" onClose={closeCreate}>
+                    <CreateProjectForm
                     onCreate={handleCreate}
                     submitting={creating}
                     serverError={createError}
                     serverFieldErrors={createFieldErrors}
-                    onChange={()=> dispatch(clearCreateError())}
+                    onChange={() => dispatch(clearCreateError())}
                     />
+                    </Modal>
                 )}
         </div>
     );

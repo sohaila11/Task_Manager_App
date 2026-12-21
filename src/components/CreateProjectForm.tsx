@@ -33,12 +33,10 @@ const CreateProjectForm =({onCreate, submitting, serverError, serverFieldErrors,
         name: form.name.trim(),
         description: form.description.trim(),
      });
-     if(created) setForm({name:'', description:''});
    };
 
      return(
         <form className ="create-project" onSubmit={handleSubmit} noValidate>
-         <h2 className="section-title">New project</h2>
 
          {serverError && (
             <div className="auth-alert">
@@ -54,6 +52,7 @@ const CreateProjectForm =({onCreate, submitting, serverError, serverFieldErrors,
                   name="name"
                   value={form.name}
                   onChange={handleChange}
+                  autoFocus
                />
                {nameError && <span className="field-error">{nameError}</span>}
             </div>

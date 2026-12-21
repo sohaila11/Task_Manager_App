@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw';
+import { MAX_PROJECT_NAME } from '../utils/validation';
 
 const BASE_URL = 'http://localhost:4000';
 
@@ -601,6 +602,9 @@ export const handlers = [
     const description = (body.description ?? '').trim();
 
     if(!name) return validationError({name:'Project name is required'});
+    if (name.length > MAX_PROJECT_NAME) {
+      return validationError({ name: `Project name must be at most ${MAX_PROJECT_NAME} characters` });
+    }
 
     const project: Project ={
       id: createId(),
