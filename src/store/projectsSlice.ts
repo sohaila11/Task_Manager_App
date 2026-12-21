@@ -14,7 +14,6 @@ interface ProjectsState {
     createError: string | null;
     createFieldErrors: FieldErrors | null;
     deleteError: string | null;
-    removed: Record<string, {project: Project; index:number}>;
 }
 
 const initialState: ProjectsState = {
@@ -25,7 +24,6 @@ const initialState: ProjectsState = {
     createError: null,
     createFieldErrors: null,
     deleteError: null,
-    removed: {},
 };
 
 export const loadProjects = createAsyncThunk<Project[], void, {rejectValue: Failure}>(
@@ -115,10 +113,12 @@ const projectsSlice = createSlice ({
             state.items = state.items.filter((p)=> p.id !== action.meta.arg.id);
             state.deleteError = null;
         });
-        builder.addCase(removeProject.rejected, (state, action)=>{
+        builder.addCase(removeProject.rejected, (state, action) => {
+            const status = action.payload?.status;
+            if (status === 404 || status === 401) return;
             const project = action.meta.arg;
-            if (action.payload?.status === 404) return;
             state.items.push(project);
+            state.items.sort((a, b) => a.created_at.localeCompare(b.created_at));
             state.deleteError = `Could not delete "${project.name}"`;
         });
 
