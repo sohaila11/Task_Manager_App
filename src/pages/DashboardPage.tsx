@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { clearDeleteError, loadProjects, removeProject } from "../store/projectsSlice";
 import { computeStats } from "../utils/projectStats";
 import { Project } from "../types/api";
-import StatsRow from "../components/StateRow";
+import StateRow from "../components/StateRow";
 import ProjectCard from "../components/ProjectCard";
 
 const DashboardPage = () =>{
@@ -41,7 +41,7 @@ const DashboardPage = () =>{
 
    return( 
       <>
-      <StatsRow stats={stats}/>
+      <StateRow stats={stats}/>
       {deleteError && (
          <div className="auth-alert" role="alert">
             {deleteError}{' '}

@@ -4,7 +4,7 @@ interface Props {
     stats: ProjectStats;
 }
 
-const StatsRow =({stats}: Props) => {
+const StateRow =({stats}: Props) => {
     const tiles = [
         {label:'Projects', value: String(stats.projects), tone: 'violet'},
         {label:'Total tasks', value: String(stats.tasks), tone:'blue'},
@@ -23,4 +23,4 @@ const StatsRow =({stats}: Props) => {
     );
 };
 
-export default StatsRow;
+export default StateRow;

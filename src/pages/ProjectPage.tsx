@@ -37,10 +37,10 @@ const ProjectBoard = ({ id }: { id: string }) => {
     const doneCount = items.filter(t => t.status === 'done').length;
 
     useEffect(() => {
-        if (status === 'succeeded') {
+        if (status === 'succeeded' && project?.id === id) {
             dispatch(syncProjectCounts({ id, task_count: items.length, done_count: doneCount }));
         }
-    }, [dispatch, id, status, items.length, doneCount]);
+    }, [dispatch, id, status,project?.id, items.length, doneCount]);
 
     const visibleTasks = useMemo(() => filterTasks(items, filters), [items, filters]);
     const assignees = useMemo(() => getAssignees(items), [items]);
