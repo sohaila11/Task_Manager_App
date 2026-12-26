@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { createTask, fetchProject, updateTask } from '../api/api';
+import { createTask, deleteTask, fetchProject, updateTask } from '../api/api';
 import { project, task } from '../test/data';
 import { store } from './store';
-import { addTask, changeTaskStatus, loadBoard } from './tasksSlice';
+import { addTask, changeTaskStatus, loadBoard, removeTask } from './tasksSlice';
 
 vi.mock('../api/api');
 
@@ -28,4 +28,21 @@ it('moves the task at once, then puts it back when the save fails', async () => 
 
     await saving;
     expect(store.getState().tasks.items[0].status).toBe('todo');
+});
+
+it('removes the task when the delete works', async () => {
+    vi.mocked(deleteTask).mockResolvedValue();
+
+    await store.dispatch(removeTask(task));
+
+    expect(store.getState().tasks.items).toEqual([]);
+});
+
+it('puts the task back when the delete fails', async () => {
+    vi.mocked(deleteTask).mockRejectedValue(new Error('Server error'));
+
+    await store.dispatch(removeTask(task));
+
+    expect(store.getState().tasks.items).toEqual([task]);
+    expect(store.getState().tasks.actionError).toBe('Could not delete "Write tests".');
 });
