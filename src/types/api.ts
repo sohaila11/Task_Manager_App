@@ -94,3 +94,8 @@ export interface TaskFilterParams{
   assignee?: string;
   search?: string;
 }
+
+export interface ResetPasswordData {
+  token: string;
+  password: string;
+}

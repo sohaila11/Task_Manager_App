@@ -7,7 +7,8 @@ import DashBoardPage from './pages/DashboardPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/AppLayout';
 import ProjectPage from './pages/ProjectPage';
-
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 
 
 const App = () => (
@@ -16,6 +17,8 @@ const App = () => (
     <Routes>
       <Route path="/login" element={<LoginPage/>} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route element={<ProtectedRoute/>}>
       <Route element={<AppLayout />}>
       <Route path="/dashboard" element={<DashBoardPage />} />

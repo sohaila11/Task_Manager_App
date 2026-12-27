@@ -27,6 +27,12 @@ body { margin: 0; background: var(--bg); }
   padding: 10px 12px; border-radius: 8px;
   color: var(--danger); background: var(--danger-bg); font-size: 0.9rem;
 }
+.auth-success {
+  margin: 0; padding: 10px 12px; border: 1px solid var(--success);
+  border-radius: 8px; color: var(--text); font-size: 0.9rem;
+}
+
+.auth-link { align-self: flex-end; margin-top: -8px; font-size: 0.85rem; color: var(--accent-text); }
 
 .form-group {
   display: flex; flex-direction: column; gap: 6px;

@@ -1,6 +1,6 @@
 import {
   ApiError, AuthResponse, CreateProjectData, CreateTaskData, LoginData, Project,
-  ProjectDetails, RegisterData, Task, TaskFilterParams, UpdateProjectData, UpdateTaskData, User,
+  ProjectDetails, RegisterData, ResetPasswordData, Task, TaskFilterParams, UpdateProjectData, UpdateTaskData, User,
 } from '../types/api';
 // API Client - Student Exercise
 //
@@ -244,6 +244,15 @@ export const loginUser = async (
   return response;
 
   
+};
+
+
+export const forgotPassword = (email: string): Promise<void> => {
+  return post<void>('/auth/forgot-password', { email }, false);
+};
+
+export const resetPassword = (data: ResetPasswordData): Promise<void> => {
+  return post<void>('/auth/reset-password', data, false);
 };
 
 

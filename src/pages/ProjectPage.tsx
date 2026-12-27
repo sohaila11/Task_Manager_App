@@ -54,7 +54,9 @@ const ProjectBoard = ({ id }: { id: string }) => {
         dispatch(clearSaveError());
         setEditor({ mode: 'edit', task });
     };
-    const closeEditor = useCallback(() => setEditor(null), []);
+    const closeEditor = useCallback(() => {
+    if (!saving) setEditor(null);
+    }, [saving]);
 
     const handleSubmit = async (data: CreateTaskData) => {
         if (!editor) return;

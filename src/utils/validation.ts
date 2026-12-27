@@ -2,6 +2,9 @@ import type { CreateTaskData, LoginData, RegisterData } from "../types/api";
 
 export type LoginErrors = Partial<Record<keyof LoginData, string>>;
 export type RegisterErrors = Partial<Record<keyof RegisterData, string>>;
+export type EmailErrors = { email?: string };
+export type NewPasswordForm = Pick<RegisterData, 'password' | 'confirmPassword'>;
+export type NewPasswordErrors = Partial<Record<keyof NewPasswordForm, string>>;
 export type ProjectErrors = {name?: string};
 export type TaskErrors = Partial<Record<keyof CreateTaskData, string>>;
 
@@ -10,46 +13,50 @@ export const MAX_PROJECT_NAME= 60;
 
 const EmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const validateLogin = ({email, password}: LoginData): LoginErrors => {
-  const errors: LoginErrors = {};
+export const validateEmail = ({email}: {email: string}): EmailErrors => {
+  if (!email) return { email: "Email is required" };
+  if (!EmailRegex.test(email)) return { email: "Invalid email address" };
+  return {};
+};
 
-  if (!email) {
-    errors.email = "Email is required";
-  } else if (!EmailRegex.test(email)) {
-    errors.email = "Invalid email address";
-  }
+export const validateNewPassword = ({password, confirmPassword}: NewPasswordForm): NewPasswordErrors => {
+  const errors: NewPasswordErrors = {};
 
   if (!password) {
     errors.password = "Password is required";
-  }else if (password.length < 6) {
+  } else if (password.length < 6) {
+    errors.password = "Password must be at least 6 characters";
+  }
+
+  if (!confirmPassword) {
+    errors.confirmPassword = "Please confirm your password";
+  } else if (password !== confirmPassword) {
+    errors.confirmPassword = "Passwords do not match";
+  }
+
+  return errors;
+};
+
+export const validateLogin = ({email, password}: LoginData): LoginErrors => {
+  const errors: LoginErrors = validateEmail({ email });
+
+  if (!password) {
+    errors.password = "Password is required";
+  } else if (password.length < 6) {
     errors.password = "Password must be at least 6 characters";
   }
 
   return errors;
 };
- 
+
 export const validateRegister = ({name, email, password, confirmPassword}: RegisterData): RegisterErrors => {
-  const errors: RegisterErrors = {};
+  const errors: RegisterErrors = {
+    ...validateEmail({ email }),
+    ...validateNewPassword({ password, confirmPassword }),
+  };
 
   if (!name.trim()) {
     errors.name = "Name is required";
-  }
-
-  if (!email) {
-    errors.email = "Email is required";
-  } else if (!EmailRegex.test(email)) {
-    errors.email = "Invalid email address";
-  }
-
-  if (!password) {
-    errors.password = "Password is required";
-  }else if (password.length < 6) {
-    errors.password = "Password must be at least 6 characters";
-  }
-  if (!confirmPassword) {
-    errors.confirmPassword = "Please confirm your password";
-  } else if (password !== confirmPassword) {
-    errors.confirmPassword = "Passwords do not match";
   }
 
   return errors;

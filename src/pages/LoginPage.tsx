@@ -55,6 +55,7 @@ const LoginPage = () => {
                 <input type="password" id="password" name="password" onChange={handleChange} value={formData.password} />
                 {errors.password && <span className="field-error">{errors.password}</span>}
                 </div>
+                <Link className="auth-link" to="/forgot-password">Forgot password?</Link>
                 <button className="btn-primary" type="submit" disabled={loading}>{loading ? 'Logging in...' : 'Login'}</button>
                 <p className="auth-footer">Don't have an account? <Link to="/register">Sign up</Link></p>
             </form>

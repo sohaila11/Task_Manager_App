@@ -12,6 +12,8 @@ interface User {
   name: string;
   email: string;
   password: string;
+    reset_token?: string;
+    reset_expires?: number;
 }
 
 interface PublicUser {
@@ -102,6 +104,15 @@ interface TokenPayload {
 }
 
 type ValidationFields = Record<string, string>;
+
+interface ForgotPasswordRequest {
+  email?: string;
+}
+
+interface ResetPasswordRequest {
+  token?: string;
+  password?: string;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // In-memory Database
@@ -285,7 +296,15 @@ const makeToken = (userId: string): string =>  btoa(JSON.stringify({ userId, exp
   // Use JSON.stringify() and btoa().
 
 
- 
+ const RESET_LINK_LIFETIME = 15 * 60 * 1000;
+
+/** Saves a reset token on the user and "emails" the link by printing it in the console. */
+const sendResetLink = (user: User): void => {
+  user.reset_token = crypto.randomUUID();
+  user.reset_expires = Date.now() + RESET_LINK_LIFETIME;
+  saveDb();
+  console.info(`Reset link for ${user.email}: ${location.origin}/reset-password?token=${user.reset_token}`);
+};
 
 const getPublicUser = (user: User): PublicUser => ({
   // TODO:
@@ -533,6 +552,37 @@ export const handlers = [
     });
   }),
 
+    // POST /auth/forgot-password
+  http.post(`${BASE_URL}/auth/forgot-password`, async ({ request }) => {
+    const body = (await request.json()) as ForgotPasswordRequest;
+    const email = (body.email ?? '').trim().toLowerCase();
+    if (!email) return validationError({ email: 'Email is required' });
+
+    const user = Db.users.find(u => u.email.toLowerCase() === email);
+    if (user) sendResetLink(user);
+
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  // POST /auth/reset-password
+  http.post(`${BASE_URL}/auth/reset-password`, async ({ request }) => {
+    const body = (await request.json()) as ResetPasswordRequest;
+    const token = body.token ?? '';
+    if (!body.password) return validationError({ password: 'Password is required' });
+
+    const user = Db.users.find(u => u.reset_token === token);
+    if (!user || (user.reset_expires ?? 0) < Date.now()) {
+      return HttpResponse.json({ error: 'This reset link is invalid or has expired' }, { status: 400 });
+    }
+
+    user.password = body.password;
+    delete user.reset_token;
+    delete user.reset_expires;
+    saveDb();
+
+    return new HttpResponse(null, { status: 204 });
+  }),
+  
   // GET /auth/me
   http.get(`${BASE_URL}/auth/me`, ({ request }) => {
     // TODO:
