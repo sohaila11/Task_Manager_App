@@ -2,7 +2,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { applyTheme, getTheme } from "./utils/theme";
 import "./index.scss";
+
+applyTheme(getTheme());
 
 const enableMocking = async () => {
   if (import.meta.env.PROD) return;

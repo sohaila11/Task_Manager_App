@@ -7,6 +7,7 @@ import { CreateProjectData } from "../types/api";
 import { signOut } from "../store/authSlice";
 import Modal from "./Modal";
 import CreateProjectForm from "./CreateProjectForm";
+import ThemeToggle from "./ThemeToggle";
 
 const linkClass = ({isActive}: {isActive: boolean})=>
     `sidebar-link${isActive ? ' active' : ''}`;
@@ -88,6 +89,7 @@ const AppLayout = () => {
                     </div>
                     <span>{progress}% completed</span>
                 </div>
+                <ThemeToggle />
                 <button type ="button" className="sidebar-logout" onClick={handleLogout}>
                     Logout
                 </button>

@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --surface: #fff;
+  --text: #1c1c28;
+  --muted: #6b6b80;
+  --border: #d9d9e3;
+  --track: #ececf2;
+  --column: #f0eff6;
+
+  --accent: #e11d48;
+  --accent-hover: #be123c;
+  --accent-text: #e11d48;
+  --accent-faint: #f5f3ff;
+  --accent-soft: #ede9fe;
+  --accent-line: #ddd6fe;
+
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --danger-line: #fecaca;
+  --success: #16a34a;
+}
+
+.app-shell {
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-text: #7c3aed;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #13131c;
+  --surface: #1e1e2b;
+  --text: #ececf4;
+  --muted: #a3a3b8;
+  --border: #36364a;
+  --track: #34344a;
+  --column: #191925;
+
+  --accent-text: #fb7185;
+  --accent-faint: #262338;
+  --accent-soft: #312a50;
+  --accent-line: #4c4080;
+
+  --danger: #f87171;
+  --danger-bg: #3a1d24;
+  --danger-line: #7f1d1d;
+  --success: #4ade80;
+
+  .app-shell { --accent-text: #a78bfa; }
+
+  .project-hero-title { background: none; color: var(--to); }
+  .project-hero-meta { color: var(--to); }
+}
