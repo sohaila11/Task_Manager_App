@@ -4,10 +4,11 @@ import { Link } from "react-router-dom";
 
 interface Props {
     project: Project;
+    onEdit: (project: Project) => void;
     onDelete: (project: Project) => void;
 }
 
-const ProjectCard = ({ project, onDelete }: Props) => {
+const ProjectCard = ({ project, onEdit, onDelete }: Props) => {
     const progress = getProgress(project);
     const taskLabel = project.task_count === 1 ? '1 task' : `${project.task_count} tasks`;
 
@@ -35,7 +36,13 @@ const ProjectCard = ({ project, onDelete }: Props) => {
                     </span>
                 </div>
             </Link>
-            
+            <button
+                type="button"
+                className="project-card-edit"
+                onClick={() => onEdit(project)}
+            >
+                ✎
+            </button>
             <button type="button" className="project-card-delete" onClick={() => onDelete(project)}> x </button>
         </li>
     );

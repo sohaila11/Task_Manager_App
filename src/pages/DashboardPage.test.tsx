@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { deleteProject, fetchProjects } from '../api/api';
+import { deleteProject, fetchProjects, updateProject } from '../api/api';
 import { loadProjects } from '../store/projectsSlice';
 import { store } from '../store/store';
 import { project } from '../test/data';
@@ -38,4 +38,18 @@ it('shows the empty message after deleting the last project', async () => {
     await userEvent.click(screen.getByRole('button', { name: 'x' }));
 
     expect(screen.getByText(/No projects yet/)).toBeInTheDocument();
+});
+
+it('edits the project name and closes the window', async () => {
+    vi.mocked(updateProject).mockResolvedValue({ ...project, name: 'New name' });
+
+    await userEvent.click(screen.getByRole('button', { name: '✎' }));
+    const nameInput = screen.getByLabelText('Name');
+    expect(nameInput).toHaveValue('My project');
+    await userEvent.clear(nameInput);
+    await userEvent.type(nameInput, 'New name');
+    await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+    expect(await screen.findByText('New name')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

@@ -1,12 +1,12 @@
 import { Link, NavLink, Outlet, useMatch, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { addProject, clearCreateError, loadProjects } from "../store/projectsSlice";
+import { addProject, clearSaveError, loadProjects } from "../store/projectsSlice";
 import { computeStats, getProjectColor } from "../utils/projectStats";
 import { CreateProjectData } from "../types/api";
 import { signOut } from "../store/authSlice";
 import Modal from "./Modal";
-import CreateProjectForm from "./CreateProjectForm";
+import ProjectForm from "./ProjectForm";
 import ThemeToggle from "./ThemeToggle";
 
 const linkClass = ({isActive}: {isActive: boolean})=>
@@ -16,7 +16,7 @@ const AppLayout = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const user = useAppSelector((state)=> state.auth.user);
-    const { items, creating, createError, createFieldErrors } = useAppSelector( 
+    const { items, saving, saveError, saveFieldErrors } = useAppSelector( 
         (state) => state.projects,
     );
     const board = useAppSelector((state) => state.tasks);
@@ -36,16 +36,16 @@ const AppLayout = () => {
     const { progress } = useMemo(()=> computeStats(items), [items]);
 
     const openCreate= () => {
-        dispatch(clearCreateError());
+        dispatch(clearSaveError());
         setShowCreate(true);
     };
-    const closeCreate = useCallback(()=> setShowCreate(false),[]);
+    const closeCreate = useCallback(()=> { 
+        if (!saving) setShowCreate(false);
+    }, [saving]);
     
     const handleCreate = async (data: CreateProjectData) => {
         const result = await dispatch(addProject(data));
-        const created = addProject.fulfilled.match(result);
-        if (created) setShowCreate(false);
-        return created;
+        if (addProject.fulfilled.match(result)) setShowCreate(false);
     };
 
     const handleLogout = () => {
@@ -134,13 +134,14 @@ const AppLayout = () => {
 
                 {showCreate && (
                     <Modal title="New project" onClose={closeCreate}>
-                    <CreateProjectForm
-                    onCreate={handleCreate}
-                    submitting={creating}
-                    serverError={createError}
-                    serverFieldErrors={createFieldErrors}
-                    onChange={() => dispatch(clearCreateError())}
-                    />
+                        <ProjectForm
+                            project={null}
+                            submitting={saving}
+                            serverError={saveError}
+                            serverFieldErrors={saveFieldErrors}
+                            onSubmit={handleCreate}
+                            onChange={() => dispatch(clearSaveError())}
+                        />
                     </Modal>
                 )}
         </div>

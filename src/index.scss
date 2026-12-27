@@ -117,12 +117,13 @@ body { margin: 0; background: var(--bg); }
 .project-card-title { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
 .project-card-desc { margin: 0; min-height: 2.4em; color: var(--muted); font-size: 0.8rem; }
 .project-card-foot { font-size: 0.75rem; color: var(--muted); }
-.project-card-delete {
+.project-card-edit, .project-card-delete {
   position: absolute; top: 10px; right: 10px; width: 24px; height: 24px;
   line-height: 1; color: #fff; cursor: pointer; border: 0; border-radius: 50%; background: rgb(0 0 0 / 25%);
   &:hover { background: rgb(0 0 0 / 45%); }
   &:focus-visible { outline: 2px solid #fff; }
 }
+.project-card-edit { right: 42px; }
 
 .progress { height: 6px; background: var(--track); border-radius: 999px; overflow: hidden;}
 .progress-fill {height:100%; background: var(--success); border-radius: 999px; transition: width 0.3s; }

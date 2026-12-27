@@ -1,17 +1,34 @@
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { useMemo } from "react";
-import { clearDeleteError, loadProjects, removeProject } from "../store/projectsSlice";
+import { useMemo, useState, useCallback } from "react";
+import { clearDeleteError, clearSaveError, loadProjects, removeProject, editProject } from "../store/projectsSlice";
 import { computeStats } from "../utils/projectStats";
-import { Project } from "../types/api";
+import { Project, CreateProjectData } from "../types/api";
 import StateRow from "../components/StateRow";
 import ProjectCard from "../components/ProjectCard";
+import ProjectForm from "../components/ProjectForm";
+import Modal from "../components/Modal";
 
 const DashboardPage = () =>{
+   const [editing, setEditing] = useState<Project | null>(null);
    const dispatch = useAppDispatch();
-   const { items, status, error, deleteError}=
-   useAppSelector(state => state.projects);
+   const { items, status, error, deleteError, saving, saveError, saveFieldErrors} = useAppSelector(state => state.projects);
 
    const stats = useMemo(()=> computeStats(items), [items]);
+
+    const openEdit = (project: Project) => {
+      dispatch(clearSaveError());
+      setEditing(project);
+   };
+
+   const closeEdit = useCallback(() => {
+      if (!saving) setEditing(null);
+   }, [saving]);
+
+   const handleEdit = async (data: CreateProjectData) => {
+   if (!editing) return;
+   const result = await dispatch(editProject({ id: editing.id, data }));
+      if (editProject.fulfilled.match(result)) setEditing(null);
+   };
 
    const handleDelete = (project: Project)=>{
       if(!window.confirm(`Delete "${project.name}" and all its tasks?`)) return;
@@ -60,10 +77,24 @@ const DashboardPage = () =>{
       ) : (
         <ul className="project-grid">
            {items.map((project)=>(
-            <ProjectCard key={project.id} project={project} onDelete={handleDelete}/>
+            <ProjectCard key={project.id} project={project} onEdit={openEdit} onDelete={handleDelete}/>
            ))}
         </ul> 
       )}
+
+      {editing && (
+         <Modal title="Edit project" onClose={closeEdit}>
+            <ProjectForm
+               project={editing}
+               submitting={saving}
+               serverError={saveError}
+               serverFieldErrors={saveFieldErrors}
+               onSubmit={handleEdit}
+               onChange={() => dispatch(clearSaveError())}
+            />
+         </Modal>
+      )}
+
       </>
    );
 }

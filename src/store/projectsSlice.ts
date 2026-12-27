@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createProject, deleteProject, fetchProjects } from "../api/api";
-import { CreateProjectData, FieldErrors, Project } from "../types/api";
+import { createProject, deleteProject, fetchProjects, updateProject } from "../api/api";
+import { CreateProjectData, FieldErrors, Project, UpdateProjectData } from "../types/api";
 import { Failure } from "./failure";
 import { fail, logout } from "./authSlice";
 
@@ -10,9 +10,9 @@ interface ProjectsState {
     items: Project[];
     status: LoadStatus;
     error: string | null;
-    creating: boolean;
-    createError: string | null;
-    createFieldErrors: FieldErrors | null;
+    saving: boolean;
+    saveError: string | null;
+    saveFieldErrors: FieldErrors | null;
     deleteError: string | null;
 }
 
@@ -20,9 +20,9 @@ const initialState: ProjectsState = {
     items: [],
     status: 'idle',
     error: null,
-    creating: false,
-    createError: null,
-    createFieldErrors: null,
+    saving: false,
+    saveError: null,
+    saveFieldErrors: null,
     deleteError: null,
 };
 
@@ -49,6 +49,17 @@ export const addProject= createAsyncThunk<Project, CreateProjectData, {rejectVal
     },
 );
 
+export const editProject = createAsyncThunk<Project, { id: string; data: UpdateProjectData }, { rejectValue: Failure }>(
+    'projects/edit',
+    async ({ id, data }, { dispatch, rejectWithValue }) => {
+        try {
+            return await updateProject(id, data);
+        } catch (err) {
+            return rejectWithValue(fail(err, dispatch));
+        }
+    },
+);
+
 export const removeProject = createAsyncThunk<void, Project,{rejectValue:Failure}>(
     'projects/remove',
     async(project, {dispatch, rejectWithValue })=>{
@@ -67,9 +78,9 @@ const projectsSlice = createSlice ({
         clearDeleteError(state){
             state.deleteError = null;
         },
-        clearCreateError(state){
-            state.createError=null;
-            state.createFieldErrors=null;
+        clearSaveError(state){
+            state.saveError=null;
+            state.saveFieldErrors=null;
         },
         syncProjectCounts(
             state,
@@ -96,18 +107,33 @@ const projectsSlice = createSlice ({
             state.status = 'failed';
         });
         builder.addCase(addProject.pending,(state)=>{
-            state.creating=true;
-            state.createError = null;
-            state.createFieldErrors=null;
+            state.saving=true;
+            state.saveError = null;
+            state.saveFieldErrors=null;
         });
         builder.addCase(addProject.fulfilled,(state, action)=>{
-            state.creating=false;
+            state.saving=false;
             state.items.push(action.payload);
         });
         builder.addCase(addProject.rejected, (state, action)=>{
-            state.creating = false;
-            if (action.payload?.fields) state.createFieldErrors = action.payload.fields;
-            else state.createError = action.payload?.message || `Could not create project.`;
+            state.saving = false;
+            if (action.payload?.fields) state.saveFieldErrors = action.payload.fields;
+            else state.saveError = action.payload?.message || `Could not create project.`;
+        });
+        builder.addCase(editProject.pending, (state) => {
+            state.saving = true;
+            state.saveError = null;
+            state.saveFieldErrors = null;
+        });
+        builder.addCase(editProject.fulfilled, (state, action) => {
+            state.saving = false;
+            state.items = state.items.map((p) => (p.id === action.payload.id ? action.payload : p));
+        });
+        builder.addCase(editProject.rejected, (state, action) => {
+            state.saving = false;
+            if (action.payload?.fields) state.saveFieldErrors = action.payload.fields;
+            else if (action.payload?.status === 404) state.saveError = 'This project no longer exists.';
+            else state.saveError = action.payload?.message || 'Could not save the project.';
         });
         builder.addCase(removeProject.pending,(state,action)=>{
             state.items = state.items.filter((p)=> p.id !== action.meta.arg.id);
@@ -126,7 +152,7 @@ const projectsSlice = createSlice ({
     }
 });
 
-export const {clearDeleteError, clearCreateError, syncProjectCounts}= projectsSlice.actions;
+export const {clearDeleteError, clearSaveError, syncProjectCounts}= projectsSlice.actions;
 export default projectsSlice.reducer;
 
 
