@@ -43,18 +43,6 @@ export interface UpdateProjectData {
 
 export type FieldErrors = Record<string, string>;
 
-export class ApiError extends Error {
-  status: number;
-  fields?: FieldErrors;
-
-  constructor(message: string, status: number, fields?: FieldErrors) {
-    super(message);
-    this.status = status;
-    this.fields = fields;
-    this.name = 'ApiError';
-  }
-}
-
 export type TaskStatus = 'todo' | 'in_progress' | 'done';
 export type TaskPriority = 'low' | 'medium' | 'high';
 
@@ -87,13 +75,6 @@ export interface CreateTaskData{
 }
 
 export type UpdateTaskData = Partial<CreateTaskData>;
-
-export interface TaskFilterParams{
-  status?: TaskStatus;
-  priority?: TaskPriority;
-  assignee?: string;
-  search?: string;
-}
 
 export interface ResetPasswordData {
   token: string;

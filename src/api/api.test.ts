@@ -1,52 +1,69 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { project } from '../test/data';
-import { deleteProject, fetchProjects, getMe, loginUser, logout } from './api';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, expect, it } from 'vitest';
+import { store } from '../store/store';
+import { logIn, seedUser } from '../test/helpers';
+import { API, failWith, server } from '../test/server';
+import { authApi } from './authApi';
+import { projectsApi } from './projectsApi';
+import { getMe, getToken } from './session';
 
-describe('login and logout', () => {
-    const user = { id: 'u1', name: 'Sara', email: 'sara@example.com' };
-    const loginData = { email: 'sara@example.com', password: 'secret1' };
+const loadProjects = () =>
+    store.dispatch(projectsApi.endpoints.getProjects.initiate(undefined, { forceRefetch: true }));
 
-    it('saves the user after login and removes it after logout', async () => {
-        vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ token: 'abc', user }));
-
-        await loginUser(loginData);
-        expect(getMe()).toEqual(user);
-
-        logout();
-        expect(getMe()).toBeNull();
-    });
-
-    it('throws the status when the server refuses the login', async () => {
-        vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-            Response.json({ error: 'Unauthorized' }, { status: 401 }),
-        );
-
-        await expect(loginUser(loginData)).rejects.toMatchObject({ status: 401 });
-    });
+beforeEach(async () => {
+    await logIn();
 });
 
-describe('projects', () => {
-    beforeEach(() => {
-        localStorage.setItem('tf_token', 'abc');
-    });
+it('saves the session after login', () => {
+    expect(store.getState().auth.user?.email).toBe(seedUser.email);
+    expect(getMe()?.email).toBe(seedUser.email);
+});
 
-    it('returns the projects from the response', async () => {
-        vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ projects: [project] }));
+it('sends the token with the request', async () => {
+    let header: string | null = null;
+    server.use(http.get(`${API}/projects`, ({ request }) => {
+        header = request.headers.get('Authorization');
+        return HttpResponse.json({ projects: [] });
+    }));
 
-        expect(await fetchProjects()).toEqual([project]);
-    });
+    await loadProjects();
 
-    it('sends the delete request to the right URL with the token', async () => {
-        const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+    expect(header).toBe(`Bearer ${getToken()}`);
+});
 
-        await deleteProject('p1');
+it('logs out and empties the cache when the session has expired (401)', async () => {
+    await loadProjects();
+    failWith('get', '/projects', 401);
 
-        expect(fetchMock).toHaveBeenCalledWith(
-            'http://localhost:4000/projects/p1',
-            expect.objectContaining({
-                method: 'DELETE',
-                headers: expect.objectContaining({ Authorization: 'Bearer abc' }),
-            }),
-        );
-    });
+    await loadProjects();
+
+    expect(store.getState().auth.user).toBeNull();
+    expect(getToken()).toBeNull();
+    expect(store.getState().api.queries).toEqual({});
+});
+
+it('keeps the user logged in when the server has a problem (500)', async () => {
+    failWith('get', '/projects', 500);
+
+    const { error } = await loadProjects();
+
+    expect(error).toMatchObject({ status: 500, message: 'Server error' });
+    expect(store.getState().auth.user).not.toBeNull();
+});
+
+it('gives a clear message when the server cannot be reached', async () => {
+    server.use(http.get(`${API}/projects`, () => HttpResponse.error()));
+
+    const { error } = await loadProjects();
+
+    expect(error).toMatchObject({ status: null, message: expect.stringContaining('Could not reach the server') });
+});
+
+it('keeps the current user when a login has a wrong password', async () => {
+    const { error } = await store.dispatch(
+        authApi.endpoints.login.initiate({ ...seedUser, password: 'wrong' }),
+    );
+
+    expect(error).toMatchObject({ status: 401, message: 'Invalid email or password' });
+    expect(store.getState().auth.user).not.toBeNull();
 });

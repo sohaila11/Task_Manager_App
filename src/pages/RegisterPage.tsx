@@ -1,17 +1,16 @@
-import { useEffect, useState } from "react";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
+import { useRegisterMutation } from "../api/authApi";
+import { toFormErrors } from "../api/failure";
+import { useAppSelector } from "../store/hooks";
 import { RegisterErrors, validateRegister } from "../utils/validation";
 import { Link, Navigate } from "react-router-dom";
-import { clearError, register } from "../store/authSlice";
 
 
 const RegisterPage = () => {
 
-const dispatch = useAppDispatch();
-
-useEffect(() => {
- dispatch(clearError());
-}, [dispatch]);
+const user = useAppSelector((state) => state.auth.user);
+const [register, { isLoading, error, reset }] = useRegisterMutation();
+const { serverError, serverFieldErrors } = toFormErrors(error);
 
 
 const [formData, setFormData] = useState({
@@ -24,32 +23,28 @@ const [formData, setFormData] = useState({
 
 const [validationErrors, setValidationErrors] = useState({});
 
-const {user, loading, error: formError, fieldErrors } = useAppSelector((state) => state.auth);
-
-const errors : RegisterErrors = { ...validationErrors , ...fieldErrors };
+const errors : RegisterErrors = { ...validationErrors , ...serverFieldErrors };
 
 if(user) return <Navigate to="/dashboard" replace/>;
 
-const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
   const { name, value } = e.target;
   setFormData(prev => ({ ...prev, [name]: value }));
   setValidationErrors(prev => ({ ...prev, [name]: undefined }));
-  dispatch(clearError())
+  reset();
 };
 
-const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+const handleSubmit = (e: SubmitEvent) => {
   e.preventDefault();
    const validation = validateRegister(formData);
    setValidationErrors(validation);
    if (Object.keys(validation).length > 0) return;
 
-    dispatch(
-     register({ 
-       name: formData.name.trim(),
-       email: formData.email.trim(),
-       password: formData.password,
-     })
-   );
+   register({
+     name: formData.name.trim(),
+     email: formData.email.trim(),
+     password: formData.password,
+   });
 };
 
 
@@ -58,7 +53,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         <form className="auth-card" onSubmit={handleSubmit} noValidate>
           <h1 className="auth-title">Sign up</h1>
           <p className="auth-subtitle">Create your account to get started with Task Flow </p>
-          {formError && (<div className="auth-alert" role="alert">{formError}</div>)}
+          {serverError && (<div className="auth-alert" role="alert">{serverError}</div>)}
           <div className="form-group">
           <label htmlFor="name">Full Name:</label>
           <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} />
@@ -79,7 +74,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
           <input type="password" id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange}/>
           </div>
           {errors.confirmPassword && (<div className="field-error">{errors.confirmPassword}</div>)}
-          <button className="btn-primary" type="submit" disabled={loading}>{loading ? 'Signing up...': 'Sign up'}</button>
+          <button className="btn-primary" type="submit" disabled={isLoading}>{isLoading ? 'Signing up...': 'Sign up'}</button>
           <p className="auth-footer">Already have an account? <Link to="/login">Sign in</Link></p>
         </form>
     </main>

@@ -1,79 +1,47 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
-import {
-    addTask,
-    changeTaskStatus,
-    clearActionError,
-    clearSaveError,
-    editTask,
-    loadBoard,
-    removeTask,
-} from "../store/tasksSlice";
-import { syncProjectCounts } from "../store/projectsSlice";
-import { CreateTaskData, Task, TaskStatus } from "../types/api";
+import { useGetProjectQuery } from "../api/projectsApi";
+import { useDeleteTaskMutation, useMoveTaskMutation } from "../api/tasksApi";
+import { Task, TaskStatus } from "../types/api";
 import { getProgress, getProjectColor } from "../utils/projectStats";
 import { EMPTY_FILTERS, filterTasks, getAssignees, hasActiveFilters, TaskFilterState } from "../utils/taskFilters";
 import { STATUS_OPTIONS } from "../utils/taskOptions";
 import TaskColumn from "../components/TaskColumn";
 import TaskFilters from "../components/TaskFilters";
-import TaskForm from "../components/TaskForm";
-import Modal from "../components/Modal";
+import TaskEditor from "../components/TaskEditor";
+
+const NO_TASKS: Task[] = [];
 
 type Editor = { mode: 'create' } | { mode: 'edit'; task: Task } | null;
 
 const ProjectBoard = ({ id }: { id: string }) => {
-    const dispatch = useAppDispatch();
-    const { project, items, status, error, saving, saveError, saveFieldErrors, actionError } =
-        useAppSelector((state) => state.tasks);
+    const { data: project, error, isFetching, refetch } = useGetProjectQuery(id);
+    const [moveTask] = useMoveTaskMutation();
+    const [deleteTask] = useDeleteTaskMutation();
 
     const [filters, setFilters] = useState<TaskFilterState>(EMPTY_FILTERS);
     const [editor, setEditor] = useState<Editor>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
 
-    useEffect(() => {
-        dispatch(loadBoard(id));
-    }, [id, dispatch]);
-
+    const items = project?.tasks ?? NO_TASKS;
     const doneCount = items.filter(t => t.status === 'done').length;
-
-    useEffect(() => {
-        if (status === 'succeeded' && project?.id === id) {
-            dispatch(syncProjectCounts({ id, task_count: items.length, done_count: doneCount }));
-        }
-    }, [dispatch, id, status,project?.id, items.length, doneCount]);
 
     const visibleTasks = useMemo(() => filterTasks(items, filters), [items, filters]);
     const assignees = useMemo(() => getAssignees(items), [items]);
     const filtering = hasActiveFilters(filters);
 
-    const openCreate = () => {
-        dispatch(clearSaveError());
-        setEditor({ mode: 'create' });
-    };
-    const openEdit = (task: Task) => {
-        dispatch(clearSaveError());
-        setEditor({ mode: 'edit', task });
-    };
-    const closeEditor = useCallback(() => {
-    if (!saving) setEditor(null);
-    }, [saving]);
-
-    const handleSubmit = async (data: CreateTaskData) => {
-        if (!editor) return;
-        const result = editor.mode === 'create'
-            ? await dispatch(addTask({ projectId: id, data }))
-            : await dispatch(editTask({ id: editor.task.id, data }));
-        if (addTask.fulfilled.match(result) || editTask.fulfilled.match(result)) setEditor(null);
+    const handleDelete = async (task: Task) => {
+        if (!window.confirm(`Delete the task "${task.title}"? This cannot be undone.`)) return;
+        setActionError(null);
+        const { error } = await deleteTask(task);
+        if (error) setActionError(error.message ?? null);
     };
 
-    const handleDelete = (task: Task) => {
-        if (window.confirm(`Delete the task "${task.title}"? This cannot be undone.`)) {
-            dispatch(removeTask(task));
-        }
-    };
-
-    const handleStatusChange = (task: Task, next: TaskStatus) => {
-        if (task.status !== next) dispatch(changeTaskStatus({ task, status: next }));
+    const handleStatusChange = async (task: Task, status: TaskStatus) => {
+        if (task.status === status) return;
+        setActionError(null);
+        const { error } = await moveTask({ task, status });
+        if (error) setActionError(error.message ?? null);
     };
 
     const handleDrop = (taskId: string, next: TaskStatus) => {
@@ -81,18 +49,18 @@ const ProjectBoard = ({ id }: { id: string }) => {
         if (task) handleStatusChange(task, next);
     };
 
-    if (status === 'failed') {
+    if (!project && error && !isFetching) {
         return (
             <div className="state-box state-box-error" role="alert">
-                <p>{error}</p>
-                <button type="button" className="btn-primary" onClick={() => dispatch(loadBoard(id))}>
+                <p>{error.message}</p>
+                <button type="button" className="btn-primary" onClick={refetch}>
                     Try again
                 </button>
             </div>
         );
     }
 
-    if (status !== 'succeeded' || !project || project.id !== id) {
+    if (!project) {
         return (
             <div className="state-box" role="status">
                 <span className="spinner" />
@@ -119,7 +87,7 @@ const ProjectBoard = ({ id }: { id: string }) => {
                         {progress}% complete — {doneCount}/{items.length} tasks done
                     </span>
                 </div>
-                <button type="button" className="btn-primary" onClick={openCreate}>
+                <button type="button" className="btn-primary" onClick={() => setEditor({ mode: 'create' })}>
                     + Add Task
                 </button>
             </section>
@@ -129,7 +97,7 @@ const ProjectBoard = ({ id }: { id: string }) => {
             {actionError && (
                 <div className="alert-banner" role="alert">
                     <span>{actionError}</span>
-                    <button type="button" onClick={() => dispatch(clearActionError())}>
+                    <button type="button" onClick={() => setActionError(null)}>
                         ×
                     </button>
                 </div>
@@ -153,7 +121,7 @@ const ProjectBoard = ({ id }: { id: string }) => {
                         tasks={visibleTasks.filter(t => t.status === column.value)}
                         emptyText={filtering ? 'No matching tasks' : 'Drop tasks here'}
                         onDropTask={handleDrop}
-                        onEdit={openEdit}
+                        onEdit={(task) => setEditor({ mode: 'edit', task })}
                         onDelete={handleDelete}
                         onStatusChange={handleStatusChange}
                     />
@@ -161,18 +129,12 @@ const ProjectBoard = ({ id }: { id: string }) => {
             </div>
 
             {editor && (
-                <Modal title={editor.mode === 'edit' ? 'Edit Task' : 'New Task'} onClose={closeEditor}>
-                    <TaskForm
-                        task={editor.mode === 'edit' ? editor.task : null}
-                        assignees={assignees}
-                        submitting={saving}
-                        serverError={saveError}
-                        serverFieldErrors={saveFieldErrors}
-                        onSubmit={handleSubmit}
-                        onCancel={closeEditor}
-                        onChange={() => dispatch(clearSaveError())}
-                    />
-                </Modal>
+                <TaskEditor
+                    projectId={id}
+                    task={editor.mode === 'edit' ? editor.task : null}
+                    assignees={assignees}
+                    onClose={() => setEditor(null)}
+                />
             )}
         </>
     );

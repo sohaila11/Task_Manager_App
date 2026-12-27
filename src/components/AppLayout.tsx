@@ -1,12 +1,10 @@
 import { Link, NavLink, Outlet, useMatch, useNavigate } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { signOut } from "../api/api";
+import { useGetProjectsQuery } from "../api/projectsApi";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { addProject, clearSaveError, loadProjects } from "../store/projectsSlice";
 import { computeStats, getProjectColor } from "../utils/projectStats";
-import { CreateProjectData } from "../types/api";
-import { signOut } from "../store/authSlice";
-import Modal from "./Modal";
-import ProjectForm from "./ProjectForm";
+import ProjectEditor from "./ProjectEditor";
 import ThemeToggle from "./ThemeToggle";
 
 const linkClass = ({isActive}: {isActive: boolean})=>
@@ -16,37 +14,16 @@ const AppLayout = () => {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const user = useAppSelector((state)=> state.auth.user);
-    const { items, saving, saveError, saveFieldErrors } = useAppSelector( 
-        (state) => state.projects,
-    );
-    const board = useAppSelector((state) => state.tasks);
+    const { data: projects } = useGetProjectsQuery();
     const [showCreate, setShowCreate] = useState(false);
 
-    const projectMatch = useMatch('/projects/:id');
-    const openProjectId = projectMatch?.params.id;
-    const openProject = items.find((p) => p.id === openProjectId);
-    const boardLoaded = board.status === 'succeeded' && board.project?.id === openProjectId;
-    const projectName = boardLoaded ? board.project?.name : openProject?.name;
-    const taskCount = boardLoaded ? board.items.length : openProject?.task_count;
-    
-    useEffect(()=>{
-        dispatch(loadProjects())
-    }, [dispatch]);
+    const openProjectId = useMatch('/projects/:id')?.params.id;
+    const openProject = projects?.find((p) => p.id === openProjectId);
+    const taskCount = openProject?.task_count;
 
-    const { progress } = useMemo(()=> computeStats(items), [items]);
+    const { progress } = useMemo(() => computeStats(projects ?? []), [projects]);
 
-    const openCreate= () => {
-        dispatch(clearSaveError());
-        setShowCreate(true);
-    };
-    const closeCreate = useCallback(()=> { 
-        if (!saving) setShowCreate(false);
-    }, [saving]);
-    
-    const handleCreate = async (data: CreateProjectData) => {
-        const result = await dispatch(addProject(data));
-        if (addProject.fulfilled.match(result)) setShowCreate(false);
-    };
+    const openCreate = () => setShowCreate(true);
 
     const handleLogout = () => {
         signOut(dispatch);
@@ -69,7 +46,7 @@ const AppLayout = () => {
 
                 <nav className="sidebar-section">
                     <h2 className="sidebar-heading">Projects</h2>
-                    {items.map((project)=> (
+                    {projects?.map((project)=> (
                     <NavLink key={project.id} to={`/projects/${project.id}`} className={linkClass}>
                        <span className="dot"/>
                        {project.name}
@@ -100,7 +77,7 @@ const AppLayout = () => {
                             <Link to="/dashboard" className="btn-back">← Back</Link>
                             <h1 className="topbar-title topbar-project">
                                 <span className={`topbar-dot tone-${getProjectColor(openProjectId)}`} />
-                                {projectName ?? 'Project'}
+                                {openProject?.name ?? 'Project'}
                             </h1>
                             <div className="topbar-actions">
                                 {taskCount !== undefined && (
@@ -130,20 +107,9 @@ const AppLayout = () => {
                     <main className="page">
                         <Outlet />
                     </main>
-                </div>    
+                </div>
 
-                {showCreate && (
-                    <Modal title="New project" onClose={closeCreate}>
-                        <ProjectForm
-                            project={null}
-                            submitting={saving}
-                            serverError={saveError}
-                            serverFieldErrors={saveFieldErrors}
-                            onSubmit={handleCreate}
-                            onChange={() => dispatch(clearSaveError())}
-                        />
-                    </Modal>
-                )}
+                {showCreate && <ProjectEditor project={null} onClose={() => setShowCreate(false)} />}
         </div>
     );
 };

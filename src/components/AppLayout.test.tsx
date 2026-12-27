@@ -1,42 +1,54 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Provider } from 'react-redux';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, expect, it, vi } from 'vitest';
-import { createProject, fetchProjects } from '../api/api';
-import { login } from '../store/authSlice';
+import { Route, Routes } from 'react-router-dom';
+import { beforeEach, expect, it } from 'vitest';
 import { store } from '../store/store';
-import { project } from '../test/data';
+import { logIn, renderAt } from '../test/helpers';
+import { failWith } from '../test/server';
 import AppLayout from './AppLayout';
+import ProtectedRoute from './ProtectedRoute';
 
-vi.mock('../api/api');
-
-const user = { id: 'u1', name: 'Sara', email: 'sara@example.com' };
-
-beforeEach(() => {
-    vi.mocked(fetchProjects).mockResolvedValue([]);
-    store.dispatch(login.fulfilled(user, '', { email: user.email, password: 'secret1' }));
-    render(
-        <Provider store={store}>
-            <MemoryRouter initialEntries={['/dashboard']}>
-                <Routes>
-                    <Route path="/login" element={<p>Login page</p>} />
-                    <Route path="/dashboard" element={<AppLayout />} />
-                </Routes>
-            </MemoryRouter>
-        </Provider>,
-    );
+beforeEach(async () => {
+    await logIn();
+    renderAt('/dashboard', (
+        <Routes>
+            <Route path="/login" element={<p>Login page</p>} />
+            <Route element={<ProtectedRoute />}>
+                <Route path="/dashboard" element={<AppLayout />} />
+            </Route>
+        </Routes>
+    ));
+    await screen.findByRole('link', { name: 'TaskFlow App' });
 });
 
-it('adds the new project to the sidebar and closes the window', async () => {
-    vi.mocked(createProject).mockResolvedValue(project);
-
+const createProject = async () => {
     await userEvent.click(screen.getAllByRole('button', { name: '+ New Project' })[0]);
     await userEvent.type(screen.getByLabelText('Name'), 'My project');
     await userEvent.click(screen.getByRole('button', { name: 'Create Project' }));
+};
+
+it('adds the new project to the sidebar and closes the window', async () => {
+    await createProject();
 
     expect(await screen.findByRole('link', { name: 'My project' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('keeps the window open and shows the error when the save fails', async () => {
+    failWith('post', '/projects', 500);
+
+    await createProject();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Server error');
+    expect(screen.getByLabelText('Name')).toHaveValue('My project');
+});
+
+it('opens the login page when the session expires', async () => {
+    failWith('post', '/projects', 401);
+
+    await createProject();
+
+    expect(await screen.findByText('Login page')).toBeInTheDocument();
 });
 
 it('logs the user out and opens the login page', async () => {

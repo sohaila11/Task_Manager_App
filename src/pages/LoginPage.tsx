@@ -1,40 +1,38 @@
 import {  Navigate, Link } from 'react-router-dom';
-import { useState, type ChangeEvent, useEffect, FormEvent } from 'react';
+import { useState, type ChangeEvent, type SubmitEvent } from 'react';
 import {validateLogin, type LoginErrors} from '../utils/validation';
-import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { login, clearError } from '../store/authSlice';
+import { useLoginMutation } from '../api/authApi';
+import { toFormErrors } from '../api/failure';
+import { useAppSelector } from '../store/hooks';
 import '../index.scss';
 
 
 const LoginPage = () => {
-    const dispatch = useAppDispatch();
+    const user = useAppSelector((state) => state.auth.user);
+    const [login, { isLoading, error, reset }] = useLoginMutation();
+    const { serverError, serverFieldErrors } = toFormErrors(error);
     const [formData, setFormData] = useState({ email: '', password: '' });
-    const { user, loading, error: formError, fieldErrors } = useAppSelector((state) => state.auth);
     const [validationErrors, setValidationErrors] = useState<LoginErrors>({});
-
-    useEffect(() => {
-    dispatch(clearError());
-    }, [dispatch]);
 
     if (user) return <Navigate to="/dashboard" replace />;
 
-    const errors: LoginErrors = { ...validationErrors , ...fieldErrors };
+    const errors: LoginErrors = { ...validationErrors , ...serverFieldErrors };
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
         setValidationErrors(prev => ({ ...prev, [name]: undefined }));
-        dispatch(clearError());
+        reset();
     };
 
-    const handleSubmit = async (e: FormEvent) => {
+    const handleSubmit = (e: SubmitEvent) => {
     e.preventDefault();
 
     const validation = validateLogin(formData);
     setValidationErrors(validation);
     if (Object.keys(validation).length > 0) return;
-    
-    dispatch(login(formData));
+
+    login(formData);
     }
 
 
@@ -44,7 +42,7 @@ const LoginPage = () => {
                 <h1 className="auth-title">Sign in</h1>
                 <p className='auth-subtitle'> Task Flow</p>
                 <p>Continue to your work space</p>
-                {formError && (<div className="auth-alert" role="alert">{formError}</div>)}
+                {serverError && (<div className="auth-alert" role="alert">{serverError}</div>)}
                 <div className="form-group">
                 <label htmlFor="email">email:</label>
                 <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} />
@@ -56,12 +54,10 @@ const LoginPage = () => {
                 {errors.password && <span className="field-error">{errors.password}</span>}
                 </div>
                 <Link className="auth-link" to="/forgot-password">Forgot password?</Link>
-                <button className="btn-primary" type="submit" disabled={loading}>{loading ? 'Logging in...' : 'Login'}</button>
+                <button className="btn-primary" type="submit" disabled={isLoading}>{isLoading ? 'Logging in...' : 'Login'}</button>
                 <p className="auth-footer">Don't have an account? <Link to="/register">Sign up</Link></p>
             </form>
         </main>
     );
 }
 export default LoginPage;
-
-
