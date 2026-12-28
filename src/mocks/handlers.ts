@@ -98,11 +98,6 @@ type UpdateTaskRequest = Partial<
   >
 >;
 
-interface TokenPayload {
-  userId: string;
-  exp: number;
-}
-
 type ValidationFields = Record<string, string>;
 
 interface ForgotPasswordRequest {
@@ -241,7 +236,7 @@ const loadDb = (): Database => {
   try {
     const saved = localStorage.getItem(DB_KEY);
     if(saved) return JSON.parse(saved) as Database;
-  } catch {}
+  } catch {/* unreadable data: start from the seed */}
   return structuredClone(seedDb);
 };
 
@@ -250,7 +245,7 @@ const Db: Database = loadDb();
 const saveDb = (): void => {
   try {
     localStorage.setItem(DB_KEY, JSON.stringify(Db));
-  }catch {}
+  }catch { /* storage is full: keep the data in memory */}
 };
 
 export const resetDb = (): void => {
@@ -582,7 +577,7 @@ export const handlers = [
 
     return new HttpResponse(null, { status: 204 });
   }),
-  
+
   // GET /auth/me
   http.get(`${BASE_URL}/auth/me`, ({ request }) => {
     // TODO:
