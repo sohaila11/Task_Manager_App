@@ -9,7 +9,6 @@ interface Props {
     onClose: () => void;
 }
 
-/** The project window. It creates when `project` is null and edits otherwise. */
 const ProjectEditor = ({ project, onClose }: Props) => {
     const [addProject, adding] = useAddProjectMutation();
     const [editProject, editing] = useEditProjectMutation();

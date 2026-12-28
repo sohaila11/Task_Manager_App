@@ -30,5 +30,5 @@ export const api = createApi({
 export const signOut = (dispatch: Dispatch): void => {
     clearSession();
     dispatch(logout());
-    dispatch(api.util.resetApiState());
+    dispatch(api.util.resetApiState()); // It empties the whole RTK Query cache
 };

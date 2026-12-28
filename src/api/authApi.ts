@@ -10,7 +10,6 @@ interface Lifecycle {
     queryFulfilled: PromiseLike<{ data: AuthResponse }>;
 }
 
-/** Saves the session when login or register works. The form shows the error when it fails. */
 const startSession = (_: unknown, { dispatch, queryFulfilled }: Lifecycle) => {
     queryFulfilled.then(
         ({ data }) => {

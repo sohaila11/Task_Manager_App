@@ -2,7 +2,6 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { getMe } from '../api/session';
 import { User } from '../types/api';
 
-/** Remembers who is logged in. Server data lives in the RTK Query cache instead. */
 const authSlice = createSlice({
     name: 'auth',
     initialState: () => ({ user: getMe() }),

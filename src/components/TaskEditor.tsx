@@ -11,7 +11,6 @@ interface Props {
     onClose: () => void;
 }
 
-/** The task window. It creates when `task` is null and edits otherwise. */
 const TaskEditor = ({ projectId, task, assignees, onClose }: Props) => {
     const [addTask, adding] = useAddTaskMutation();
     const [editTask, editing] = useEditTaskMutation();

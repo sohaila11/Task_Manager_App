@@ -26,7 +26,7 @@ export const projectsApi = api.injectEndpoints({
             transformErrorResponse: withMessages({ 404: 'This project no longer exists.' }),
             invalidatesTags: (_result, _error, { id }) => ['ProjectList', { type: 'Board', id }],
         }),
-        /** Optimistic: the card leaves at once and returns if the server refuses. */
+
         deleteProject: build.mutation<void, Project>({
             query: ({ id }) => ({
                 url: `/projects/${id}`,
