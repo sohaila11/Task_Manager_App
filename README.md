@@ -29,7 +29,7 @@ Test account: `test@example.com` / `password123`
 - `npm run dev`: start the app with the mock API
 - `npm test`: run the unit tests
 - `npm run lint`: check the code
-- `npm run build`: production build
+- `npm run build`: check the types, then make the production build
 
 ## Features
 

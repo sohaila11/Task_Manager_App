@@ -19,14 +19,22 @@ export const validateEmail = ({email}: {email: string}): EmailErrors => {
   return {};
 };
 
-export const validateNewPassword = ({password, confirmPassword}: NewPasswordForm): NewPasswordErrors => {
-  const errors: NewPasswordErrors = {};
+export const validatePassword = ({password}: {password: string}): { password?: string } => {
+  if (!password) return { password: "Password is required" };
+  if (password.length < 6) return { password: "Password must be at least 6 characters" };
+  return {};
+};
 
-  if (!password) {
-    errors.password = "Password is required";
-  } else if (password.length < 6) {
-    errors.password = "Password must be at least 6 characters";
-  }
+export const validateLogin = ({email, password}: LoginData): LoginErrors => ({
+  ...validateEmail({ email }),
+  ...validatePassword({ password }),
+});
+
+export const validateName = ({name}: {name: string}): { name?: string } =>
+  name.trim() ? {} : { name: "Name is required" };
+
+export const validateNewPassword = ({password, confirmPassword}: NewPasswordForm): NewPasswordErrors => {
+  const errors: NewPasswordErrors = validatePassword({ password });
 
   if (!confirmPassword) {
     errors.confirmPassword = "Please confirm your password";
@@ -37,55 +45,37 @@ export const validateNewPassword = ({password, confirmPassword}: NewPasswordForm
   return errors;
 };
 
-export const validateLogin = ({email, password}: LoginData): LoginErrors => {
-  const errors: LoginErrors = validateEmail({ email });
+export const validateRegister = ({name, email, password, confirmPassword}: RegisterData): RegisterErrors => ({
+  ...validateName({ name }),
+  ...validateEmail({ email }),
+  ...validateNewPassword({ password, confirmPassword }),
+});
 
-  if (!password) {
-    errors.password = "Password is required";
-  } else if (password.length < 6) {
-    errors.password = "Password must be at least 6 characters";
-  }
-
-  return errors;
-};
-
-export const validateRegister = ({name, email, password, confirmPassword}: RegisterData): RegisterErrors => {
-  const errors: RegisterErrors = {
-    ...validateEmail({ email }),
-    ...validateNewPassword({ password, confirmPassword }),
-  };
-
-  if (!name.trim()) {
-    errors.name = "Name is required";
-  }
-
-  return errors;
-};
-
-export const validateProject=({name}: {name: string}): ProjectErrors =>{
-  const errors: ProjectErrors ={};
+export const validateProject = ({name}: {name: string}): ProjectErrors => {
+  const errors: ProjectErrors = {};
   const trimmed = name.trim();
 
-  if(!trimmed){
+  if (!trimmed) {
     errors.name = "Project name is required";
-  }else if (trimmed.length > MAX_PROJECT_NAME){
+  } else if (trimmed.length > MAX_PROJECT_NAME) {
     errors.name = `Project name must be at most ${MAX_PROJECT_NAME} characters`;
   }
   return errors;
-}
-
-export const validateTask = ({ title, due_date}: {title: string; due_date: string}): TaskErrors =>{
-  const errors: TaskErrors = {};
-  const trimmed =title.trim();
-
-  if(!trimmed){
-    errors.title = "Title is required";
-  }else if (trimmed.length > MAX_TASK_TITLE){
-    errors.title= ` Title must be at most ${MAX_TASK_TITLE} characters`;
-  }
-
-  if(due_date && !/^\d{4}-\d{2}-\d{2}$/.test(due_date)){
-    errors.due_date = "Enter a valid date";
-  }
-  return errors;
 };
+
+export const validateTitle = ({title}: {title: string}): { title?: string } => {
+  const trimmed = title.trim();
+
+  if (!trimmed) return { title: "Title is required" };
+  if (trimmed.length > MAX_TASK_TITLE) return { title: `Title must be at most ${MAX_TASK_TITLE} characters` };
+  return {};
+};
+
+export const validateDueDate = ({due_date}: {due_date: string}): { due_date?: string } =>
+  due_date && !/^\d{4}-\d{2}-\d{2}$/.test(due_date) ? { due_date: "Enter a valid date" } : {};
+
+
+export const validateTask = ({title, due_date}: {title: string; due_date: string}): TaskErrors => ({
+  ...validateTitle({ title }),
+  ...validateDueDate({ due_date }),
+});

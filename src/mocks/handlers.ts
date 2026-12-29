@@ -1,5 +1,13 @@
 import { http, HttpResponse } from 'msw';
 import { MAX_PROJECT_NAME } from '../utils/validation';
+import {
+  validateDueDate,
+  validateEmail,
+  validateName,
+  validatePassword,
+  validateProject,
+  validateTitle,
+} from '../utils/validation';
 
 const BASE_URL = 'http://localhost:4000';
 
@@ -385,6 +393,8 @@ const forbidden = () => {
   );
 };
 
+const hasErrors = (fields: ValidationFields): boolean => Object.keys(fields).length > 0;
+
 const validationError = (fields: ValidationFields) => {
   // TODO:
   // Return a validation error containing:
@@ -421,7 +431,6 @@ const getParam = (
 // ─────────────────────────────────────────────────────────────────────────────
   const TASK_STATUSES: TaskStatus[]=['todo', 'in_progress', 'done'];
   const TASK_PRIORITIES: TaskPriority[]=['low', 'medium', 'high'];
-  const DATE_PATTERN= /^\d{4}-\d{2}-\d{2}$/;
 
   const withCounts= (project: Project)=>{
     const tasks = Db.tasks.filter(t=> t.project_id === project.id);
@@ -437,28 +446,26 @@ const getParam = (
     return trimmed || null;
   };
 
-const validateTask = (
-  body: UpdateTaskRequest,
-  isCreate: boolean,
-): ValidationFields => {
-  const fields: ValidationFields = {};
 
-  if (isCreate || body.title !== undefined) { 
-    if (typeof body.title !== 'string' || !body.title.trim()) {
-      fields.title = 'Title is required';
+  const validateTaskBody = (
+    body: UpdateTaskRequest,
+    isCreate: boolean,
+  ): ValidationFields => {
+    const checkTitle = isCreate || body.title !== undefined;
+    const fields: ValidationFields = {
+      ...(checkTitle && validateTitle({ title: body.title ?? '' })),
+      ...validateDueDate({ due_date: body.due_date ?? '' }),
+    };
+
+    if (body.status !== undefined && !TASK_STATUSES.includes(body.status)) {
+      fields.status = 'Status must be todo in_progress or done';
     }
-  }  
-  if (body.status !== undefined && !TASK_STATUSES.includes(body.status)){
-    fields.status = 'Status must be todo in_progress or done';
-  }
-  if (body.priority !== undefined && !TASK_PRIORITIES.includes(body.priority)) {
-    fields.priority = 'Priority must be low, medium or high';
-  }
-  if (body.due_date && !DATE_PATTERN.test(body.due_date)) {
-    fields.due_date = 'Due date must be YYYY-MM-DD';
-  }
-  return fields;
-}
+    if (body.priority !== undefined && !TASK_PRIORITIES.includes(body.priority)) {
+      fields.priority = 'Priority must be low, medium or high';
+    }
+    return fields;
+  };
+
 // ─────────────────────────────────────────────────────────────────────────────
 // API Handlers
 // ─────────────────────────────────────────────────────────────────────────────
@@ -489,11 +496,12 @@ export const handlers = [
     const email = (body.email ?? '').trim().toLowerCase();
     const password = body.password ?? '';
 
-    const fields: ValidationFields = {};
-    if (!name) fields.name = 'Full Name is required';
-    if (!email) fields.email = 'Email is required';
-    if (!password) fields.password = 'Password is required';
-    if (Object.keys(fields).length > 0) return validationError(fields);
+    const fields: ValidationFields = {
+      ...validateName({ name }),
+      ...validateEmail({ email }),
+      ...validatePassword({ password }),
+    };
+    if (hasErrors(fields)) return validationError(fields);
 
     const existingUser= Db.users.find(u=>u.email.toLowerCase() === email)
     if (existingUser) {
@@ -551,7 +559,8 @@ export const handlers = [
   http.post(`${BASE_URL}/auth/forgot-password`, async ({ request }) => {
     const body = (await request.json()) as ForgotPasswordRequest;
     const email = (body.email ?? '').trim().toLowerCase();
-    if (!email) return validationError({ email: 'Email is required' });
+    const fields: ValidationFields = { ...validateEmail({ email }) };
+    if (hasErrors(fields)) return validationError(fields);
 
     const user = Db.users.find(u => u.email.toLowerCase() === email);
     if (user) sendResetLink(user);
@@ -563,14 +572,16 @@ export const handlers = [
   http.post(`${BASE_URL}/auth/reset-password`, async ({ request }) => {
     const body = (await request.json()) as ResetPasswordRequest;
     const token = body.token ?? '';
-    if (!body.password) return validationError({ password: 'Password is required' });
+    const password = body.password ?? '';
+    const fields: ValidationFields = { ...validatePassword({ password }) };
+    if (hasErrors(fields)) return validationError(fields);
 
     const user = Db.users.find(u => u.reset_token === token);
     if (!user || (user.reset_expires ?? 0) < Date.now()) {
       return HttpResponse.json({ error: 'This reset link is invalid or has expired' }, { status: 400 });
     }
 
-    user.password = body.password;
+    user.password = password;
     delete user.reset_token;
     delete user.reset_expires;
     saveDb();
@@ -646,10 +657,8 @@ export const handlers = [
     const name = (body.name ?? '').trim();
     const description = (body.description ?? '').trim();
 
-    if(!name) return validationError({name:'Project name is required'});
-    if (name.length > MAX_PROJECT_NAME) {
-      return validationError({ name: `Project name must be at most ${MAX_PROJECT_NAME} characters` });
-    }
+    const fields: ValidationFields = { ...validateProject({ name }) };
+    if (hasErrors(fields)) return validationError(fields);
 
     const project: Project ={
       id: createId(),
@@ -716,11 +725,13 @@ export const handlers = [
    const body = (await request.json().catch(()=> ({}))) as UpdateProjectRequest;
    const updated: Project = {...project};
 
-   if(body.name !== undefined){
-      const name = (body.name ?? '').trim();
-      if(!name) return validationError({ name: 'Project name is required' });
-      updated.name = name;
-   }
+   if (body.name !== undefined) {
+    const name = (body.name ?? '').trim();
+    const fields: ValidationFields = { ...validateProject({ name }) };
+    if (hasErrors(fields)) return validationError(fields);
+    updated.name = name;
+  }
+
    if (body.description !== undefined){
     updated.description = (body.description ?? '').trim();
    }
@@ -857,8 +868,10 @@ export const handlers = [
       if (project.owner_id !== user.id) return forbidden();
 
       const body = (await request.json().catch(() => ({}))) as CreateTaskRequest;
-      const fields = validateTask(body, true);
-      if (Object.keys(fields).length > 0) return validationError(fields);
+      
+      const fields = validateTaskBody(body, true);
+      
+      if (hasErrors(fields)) return validationError(fields);
 
       const now = getCurrentDate();
       const task: TaskRecord = {
@@ -916,16 +929,18 @@ export const handlers = [
     if(!project || project.owner_id !== user.id) return forbidden();
 
     const body = (await request.json().catch(()=> ({}))) as UpdateTaskRequest;
-    const fields = validateTask(body, false);
-    if(Object.keys(fields).length > 0) return validationError(fields);
+    
+    const fields = validateTaskBody(body, false);
+    if (hasErrors(fields)) return validationError(fields);
 
     const updated:TaskRecord={...task, updated_at: getCurrentDate()};
     if(body.title !== undefined) updated.title = body.title.trim();
     if(body.description !== undefined) updated.description = (body.description ?? '').trim();
     if(body.status !== undefined) updated.status = body.status;
     if(body.priority !== undefined) updated.priority = body.priority;
-    if(body.assignee_id !== undefined) updated.assignee_id = body.assignee_id;
-    if(body.assignee_name !== undefined) updated.assignee_name = cleanName(body.assignee_name);
+    if (body.assignee_name !== undefined) updated.assignee_name = cleanName(body.assignee_name);
+    if (updated.assignee_name !== task.assignee_name) updated.assignee_id = null;
+    if (body.assignee_id !== undefined) updated.assignee_id = body.assignee_id;
     if(body.due_date !== undefined) updated.due_date = body.due_date || null;
 
     Db.tasks = Db.tasks.map(t => (t.id === updated.id ? updated : t));

@@ -3,10 +3,8 @@ import { api } from './api';
 import { withMessages } from './failure';
 import { projectsApi } from './projectsApi';
 
-/** A task change makes two answers old: its board, and the counts in the project list. */
 const changedTags = (projectId: string) => ['ProjectList' as const, { type: 'Board' as const, id: projectId }];
 
-/** Changes the tasks of a cached board before the server replies. */
 const patchTasks = (projectId: string, change: (tasks: Task[]) => Task[]) =>
     projectsApi.util.updateQueryData('getProject', projectId, (board) => {
         board.tasks = change(board.tasks);
@@ -27,7 +25,7 @@ export const tasksApi = api.injectEndpoints({
             transformErrorResponse: withMessages({ 404: 'This task no longer exists.' }),
             invalidatesTags: (_result, _error, { task }) => changedTags(task.project_id),
         }),
-        /** Optimistic: the card moves at once and goes back if the server refuses. */
+         
         moveTask: build.mutation<Task, { task: Task; status: TaskStatus }>({
             query: ({ task, status }) => ({ url: `/tasks/${task.id}`, method: 'PATCH', body: { status } }),
             transformErrorResponse: (failure, _meta, { task }) => ({
@@ -46,7 +44,7 @@ export const tasksApi = api.injectEndpoints({
             },
             invalidatesTags: (_result, _error, { task }) => changedTags(task.project_id),
         }),
-        /** Optimistic: the card leaves at once and returns if the server refuses. */
+         
         deleteTask: build.mutation<void, Task>({
             query: ({ id }) => ({
                 url: `/tasks/${id}`,
