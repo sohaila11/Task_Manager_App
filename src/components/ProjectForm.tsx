@@ -1,6 +1,6 @@
-import { ChangeEvent, SubmitEvent, useState } from "react";
-import { ProjectErrors, validateProject } from "../utils/validation";
-import { CreateProjectData, FieldErrors, Project } from "../types/api";
+import { ChangeEvent, SubmitEvent, useState } from 'react';
+import { ProjectErrors, validateProject } from '../utils/validation';
+import { CreateProjectData, FieldErrors, Project } from '../types/api';
 
 interface Props {
     project: Project | null;
@@ -11,7 +11,14 @@ interface Props {
     onChange: () => void;
 }
 
-const ProjectForm = ({ project, submitting, serverError, serverFieldErrors, onSubmit, onChange }: Props) => {
+const ProjectForm = ({
+    project,
+    submitting,
+    serverError,
+    serverFieldErrors,
+    onSubmit,
+    onChange,
+}: Props) => {
     const [form, setForm] = useState({
         name: project?.name ?? '',
         description: project?.description ?? '',
@@ -22,7 +29,7 @@ const ProjectForm = ({ project, submitting, serverError, serverFieldErrors, onSu
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setForm(prev => ({ ...prev, [name]: value }));
+        setForm((prev) => ({ ...prev, [name]: value }));
         setValidationErrors({});
         onChange();
     };
@@ -41,7 +48,11 @@ const ProjectForm = ({ project, submitting, serverError, serverFieldErrors, onSu
 
     return (
         <form className="create-project" onSubmit={handleSubmit} noValidate>
-            {serverError && <div className="auth-alert" role="alert">{serverError}</div>}
+            {serverError && (
+                <div className="auth-alert" role="alert">
+                    {serverError}
+                </div>
+            )}
 
             <div className="create-project-fields">
                 <div className="form-group">

@@ -55,7 +55,9 @@ it('returns to the first column when two quick moves both fail', async () => {
 
     await Promise.all([
         store.dispatch(moveTask.initiate({ task, status: 'in_progress' })),
-        store.dispatch(moveTask.initiate({ task: { ...task, status: 'in_progress' }, status: 'done' })),
+        store.dispatch(
+            moveTask.initiate({ task: { ...task, status: 'in_progress' }, status: 'done' }),
+        ),
     ]);
     await settled();
 

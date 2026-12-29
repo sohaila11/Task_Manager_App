@@ -3,7 +3,10 @@ import { api } from './api';
 import { withMessages } from './failure';
 import { projectsApi } from './projectsApi';
 
-const changedTags = (projectId: string) => ['ProjectList' as const, { type: 'Board' as const, id: projectId }];
+const changedTags = (projectId: string) => [
+    'ProjectList' as const,
+    { type: 'Board' as const, id: projectId },
+];
 
 const patchTasks = (projectId: string, change: (tasks: Task[]) => Task[]) =>
     projectsApi.util.updateQueryData('getProject', projectId, (board) => {
@@ -25,14 +28,19 @@ export const tasksApi = api.injectEndpoints({
             transformErrorResponse: withMessages({ 404: 'This task no longer exists.' }),
             invalidatesTags: (_result, _error, { task }) => changedTags(task.project_id),
         }),
-         
+
         moveTask: build.mutation<Task, { task: Task; status: TaskStatus }>({
-            query: ({ task, status }) => ({ url: `/tasks/${task.id}`, method: 'PATCH', body: { status } }),
+            query: ({ task, status }) => ({
+                url: `/tasks/${task.id}`,
+                method: 'PATCH',
+                body: { status },
+            }),
             transformErrorResponse: (failure, _meta, { task }) => ({
                 ...failure,
-                message: failure.status === 404
-                    ? `"${task.title}" no longer exists.`
-                    : `Could not move "${task.title}". It was put back.`,
+                message:
+                    failure.status === 404
+                        ? `"${task.title}" no longer exists.`
+                        : `Could not move "${task.title}". It was put back.`,
             }),
             onQueryStarted: ({ task, status }, { dispatch, queryFulfilled }) => {
                 const patch = dispatch(
@@ -44,7 +52,7 @@ export const tasksApi = api.injectEndpoints({
             },
             invalidatesTags: (_result, _error, { task }) => changedTags(task.project_id),
         }),
-         
+
         deleteTask: build.mutation<void, Task>({
             query: ({ id }) => ({
                 url: `/tasks/${id}`,
@@ -56,7 +64,9 @@ export const tasksApi = api.injectEndpoints({
                 message: `Could not delete "${title}".`,
             }),
             onQueryStarted: ({ id, project_id }, { dispatch, queryFulfilled }) => {
-                const patch = dispatch(patchTasks(project_id, (tasks) => tasks.filter((t) => t.id !== id)));
+                const patch = dispatch(
+                    patchTasks(project_id, (tasks) => tasks.filter((t) => t.id !== id)),
+                );
                 queryFulfilled.catch(patch.undo);
             },
             invalidatesTags: (_result, _error, { project_id }) => changedTags(project_id),
@@ -64,4 +74,9 @@ export const tasksApi = api.injectEndpoints({
     }),
 });
 
-export const { useAddTaskMutation, useEditTaskMutation, useMoveTaskMutation, useDeleteTaskMutation } = tasksApi;
+export const {
+    useAddTaskMutation,
+    useEditTaskMutation,
+    useMoveTaskMutation,
+    useDeleteTaskMutation,
+} = tasksApi;

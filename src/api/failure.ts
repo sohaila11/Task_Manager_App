@@ -16,15 +16,17 @@ export const toFailure = (error: FetchBaseQueryError): Failure => {
     return { status: error.status, message: data?.error ?? 'Request failed', fields: data?.fields };
 };
 
-export const withMessages = (messages: Record<number, string>) => (failure: Failure): Failure => ({
-    ...failure,
-    message: messages[failure.status ?? 0] ?? failure.message,
-});
+export const withMessages =
+    (messages: Record<number, string>) =>
+    (failure: Failure): Failure => ({
+        ...failure,
+        message: messages[failure.status ?? 0] ?? failure.message,
+    });
 
 export const toFormErrors = (error?: Failure | SerializedError) => {
     const fields = error && 'fields' in error ? error.fields : undefined;
     return {
-        serverError: fields ? null : error?.message ?? null,
+        serverError: fields ? null : (error?.message ?? null),
         serverFieldErrors: fields ?? null,
     };
 };

@@ -57,6 +57,10 @@ it('starts with the old values in edit mode and submits the change', async () =>
     await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
 
     expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ title: 'Write more tests', priority: 'high', assignee_name: 'Sara' }),
+        expect.objectContaining({
+            title: 'Write more tests',
+            priority: 'high',
+            assignee_name: 'Sara',
+        }),
     );
 });

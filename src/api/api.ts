@@ -12,7 +12,11 @@ const sendRequest = fetchBaseQuery({
     },
 });
 
-const baseQuery: BaseQueryFn<string | FetchArgs, unknown, Failure> = async (args, queryApi, options) => {
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, Failure> = async (
+    args,
+    queryApi,
+    options,
+) => {
     const result = await sendRequest(args, queryApi, options);
     if (!result.error) return { data: result.data };
 

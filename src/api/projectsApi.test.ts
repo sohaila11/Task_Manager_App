@@ -21,7 +21,9 @@ beforeEach(async () => {
 it('loads the list again after adding a project', async () => {
     await store.dispatch(addProject.initiate({ name: 'Mobile App' }));
 
-    await vi.waitFor(() => expect(names()).toEqual(['TaskFlow App', 'Marketing Site', 'Mobile App']));
+    await vi.waitFor(() =>
+        expect(names()).toEqual(['TaskFlow App', 'Marketing Site', 'Mobile App']),
+    );
 });
 
 it('loads the list again after editing a project', async () => {

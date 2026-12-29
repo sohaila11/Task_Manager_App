@@ -21,9 +21,7 @@ const TaskEditor = ({ projectId, task, assignees, onClose }: Props) => {
     };
 
     const handleSubmit = async (data: CreateTaskData) => {
-        const result = task
-            ? await editTask({ task, data })
-            : await addTask({ projectId, data });
+        const result = task ? await editTask({ task, data }) : await addTask({ projectId, data });
         if (!result.error) onClose();
     };
 

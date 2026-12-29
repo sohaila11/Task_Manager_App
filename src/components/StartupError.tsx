@@ -1,4 +1,3 @@
-
 const StartupError = () => (
     <main className="auth-page">
         <div className="state-box state-box-error" role="alert">

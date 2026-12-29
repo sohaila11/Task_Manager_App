@@ -30,6 +30,8 @@ Test account: `test@example.com` / `password123`
 - `npm test`: run the unit tests
 - `npm run lint`: check the code
 - `npm run build`: check the types, then make the production build
+- `npm run format`: format all files with Prettier
+- `npm run format:check`: check the format without changing files
 
 ## Features
 

@@ -1,5 +1,5 @@
-import { EMPTY_FILTERS, hasActiveFilters, TaskFilterState, UNASSIGNED } from "../utils/taskFilters";
-import { PRIORITY_ICONS, PRIORITY_OPTIONS } from "../utils/taskOptions";
+import { EMPTY_FILTERS, hasActiveFilters, TaskFilterState, UNASSIGNED } from '../utils/taskFilters';
+import { PRIORITY_ICONS, PRIORITY_OPTIONS } from '../utils/taskOptions';
 
 interface Props {
     filters: TaskFilterState;
@@ -31,10 +31,12 @@ const TaskFilters = ({ filters, assignees, onChange }: Props) => {
             <select
                 className="filter-select"
                 value={filters.priority}
-                onChange={(e) => update({ priority: e.target.value as TaskFilterState['priority'] })}
+                onChange={(e) =>
+                    update({ priority: e.target.value as TaskFilterState['priority'] })
+                }
             >
                 <option value="">All Priorities</option>
-                {PRIORITY_OPTIONS.map(o => (
+                {PRIORITY_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
                         {PRIORITY_ICONS[o.value]} {o.label}
                     </option>
@@ -47,8 +49,10 @@ const TaskFilters = ({ filters, assignees, onChange }: Props) => {
                 onChange={(e) => update({ assignee: e.target.value })}
             >
                 <option value="">All Members</option>
-                {names.map(name => (
-                    <option key={name} value={name}>{name}</option>
+                {names.map((name) => (
+                    <option key={name} value={name}>
+                        {name}
+                    </option>
                 ))}
                 <option value={UNASSIGNED}>Unassigned</option>
             </select>

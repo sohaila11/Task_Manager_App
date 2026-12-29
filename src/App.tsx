@@ -10,25 +10,24 @@ import ProjectPage from './pages/ProjectPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 
-
 const App = () => (
-  <Provider store={store}>
-    <BrowserRouter>
-    <Routes>
-      <Route path="/login" element={<LoginPage/>} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
-      <Route element={<ProtectedRoute/>}>
-      <Route element={<AppLayout />}>
-      <Route path="/dashboard" element={<DashboardPage />} />
-      <Route path="/projects/:id" element={<ProjectPage/>} />
-      </Route>
-      </Route>
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
-    </BrowserRouter>
-  </Provider>
+    <Provider store={store}>
+        <BrowserRouter>
+            <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route element={<ProtectedRoute />}>
+                    <Route element={<AppLayout />}>
+                        <Route path="/dashboard" element={<DashboardPage />} />
+                        <Route path="/projects/:id" element={<ProjectPage />} />
+                    </Route>
+                </Route>
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+        </BrowserRouter>
+    </Provider>
 );
 
 export default App;

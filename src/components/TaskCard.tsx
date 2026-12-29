@@ -1,7 +1,7 @@
-import { DragEvent, useState } from "react";
-import { Task, TaskStatus } from "../types/api";
-import { formatShortDate, isOverdue } from "../utils/format";
-import { priorityLabel, STATUS_OPTIONS } from "../utils/taskOptions";
+import { DragEvent, useState } from 'react';
+import { Task, TaskStatus } from '../types/api';
+import { formatShortDate, isOverdue } from '../utils/format';
+import { priorityLabel, STATUS_OPTIONS } from '../utils/taskOptions';
 
 export interface TaskCardHandlers {
     onEdit: (task: Task) => void;
@@ -26,7 +26,9 @@ const TaskCard = ({ task, onEdit, onDelete, onStatusChange }: Props) => {
         setDragging(true);
     };
 
-    const classes = ['task-card', done && 'is-done', dragging && 'is-dragging'].filter(Boolean).join(' ');
+    const classes = ['task-card', done && 'is-done', dragging && 'is-dragging']
+        .filter(Boolean)
+        .join(' ');
 
     return (
         <li
@@ -74,7 +76,7 @@ const TaskCard = ({ task, onEdit, onDelete, onStatusChange }: Props) => {
                 <div className="task-chips">
                     {task.assignee_name && (
                         <span className="task-chip chip-assignee" title="Assignee">
-                            <span >👤</span>
+                            <span>👤</span>
                             {task.assignee_name}
                         </span>
                     )}
@@ -97,8 +99,10 @@ const TaskCard = ({ task, onEdit, onDelete, onStatusChange }: Props) => {
                     value={task.status}
                     onChange={(e) => onStatusChange(task, e.target.value as TaskStatus)}
                 >
-                    {STATUS_OPTIONS.map(o => (
-                        <option key={o.value} value={o.value}>{o.label}</option>
+                    {STATUS_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                            {o.label}
+                        </option>
                     ))}
                 </select>
             </div>

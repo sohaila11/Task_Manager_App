@@ -7,11 +7,12 @@ import { failWith } from '../test/server';
 import ProjectPage from './ProjectPage';
 
 const openProject = (id: string) =>
-    renderAt(`/projects/${id}`, (
+    renderAt(
+        `/projects/${id}`,
         <Routes>
             <Route path="/projects/:id" element={<ProjectPage />} />
-        </Routes>
-    ));
+        </Routes>,
+    );
 
 const statusOf = (title: string) =>
     within(screen.getByText(title).closest('li')!).getByRole('combobox');

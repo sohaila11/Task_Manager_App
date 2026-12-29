@@ -29,15 +29,28 @@ const ForgotPasswordPage = () => {
                 <h1 className="auth-title">Forgot password</h1>
                 {isSuccess ? (
                     <p className="auth-success" role="status">
-                        If an account exists for {email.trim()}, we sent a reset link. It works for 15 minutes.
+                        If an account exists for {email.trim()}, we sent a reset link. It works for
+                        15 minutes.
                     </p>
                 ) : (
                     <>
-                        <p className="auth-subtitle">Enter your email and we will send you a reset link</p>
-                        {error && <div className="auth-alert" role="alert">{error.message}</div>}
+                        <p className="auth-subtitle">
+                            Enter your email and we will send you a reset link
+                        </p>
+                        {error && (
+                            <div className="auth-alert" role="alert">
+                                {error.message}
+                            </div>
+                        )}
                         <div className="form-group">
                             <label htmlFor="email">Email:</label>
-                            <input type="email" id="email" name="email" value={email} onChange={handleChange} />
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value={email}
+                                onChange={handleChange}
+                            />
                             {errors.email && <span className="field-error">{errors.email}</span>}
                         </div>
                         <button className="btn-primary" type="submit" disabled={isLoading}>
@@ -45,7 +58,9 @@ const ForgotPasswordPage = () => {
                         </button>
                     </>
                 )}
-                <p className="auth-footer"><Link to="/login">Back to sign in</Link></p>
+                <p className="auth-footer">
+                    <Link to="/login">Back to sign in</Link>
+                </p>
             </form>
         </main>
     );

@@ -10,14 +10,15 @@ import ProtectedRoute from './ProtectedRoute';
 
 beforeEach(async () => {
     await logIn();
-    renderAt('/dashboard', (
+    renderAt(
+        '/dashboard',
         <Routes>
             <Route path="/login" element={<p>Login page</p>} />
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<AppLayout />} />
             </Route>
-        </Routes>
-    ));
+        </Routes>,
+    );
     await screen.findByRole('link', { name: 'TaskFlow App' });
 });
 

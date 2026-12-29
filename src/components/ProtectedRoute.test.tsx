@@ -5,14 +5,15 @@ import { logIn, renderAt } from '../test/helpers';
 import ProtectedRoute from './ProtectedRoute';
 
 const renderDashboard = () =>
-    renderAt('/dashboard', (
+    renderAt(
+        '/dashboard',
         <Routes>
             <Route path="/login" element={<p>Login page</p>} />
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<p>Dashboard page</p>} />
             </Route>
-        </Routes>
-    ));
+        </Routes>,
+    );
 
 it('sends a visitor to the login page', () => {
     renderDashboard();

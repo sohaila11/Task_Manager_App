@@ -1,6 +1,6 @@
-import { getProgress, getProjectColor } from "../utils/projectStats";
+import { getProgress, getProjectColor } from '../utils/projectStats';
 import type { Project } from '../types/api';
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 
 interface Props {
     project: Project;
@@ -16,19 +16,14 @@ const ProjectCard = ({ project, onEdit, onDelete }: Props) => {
         <li className={`project-card tone-${getProjectColor(project.id)}`}>
             <Link to={`/projects/${project.id}`} className="project-card-link">
                 <div className="project-card-top">
-                    <span className="badge">
-                        {project.name.charAt(0).toUpperCase()}
-                    </span>
+                    <span className="badge">{project.name.charAt(0).toUpperCase()}</span>
                 </div>
 
                 <div className="project-card-body">
                     <h2 className="project-card-title">{project.name}</h2>
                     <p className="project-card-desc">{project.description || 'No description'}</p>
 
-                    <div
-                        className="progress"
-                        role="progressbar"
-                    >
+                    <div className="progress" role="progressbar">
                         <div className="progress-fill" style={{ width: `${progress}%` }} />
                     </div>
                     <span className="project-card-foot">
@@ -36,14 +31,13 @@ const ProjectCard = ({ project, onEdit, onDelete }: Props) => {
                     </span>
                 </div>
             </Link>
-            <button
-                type="button"
-                className="project-card-edit"
-                onClick={() => onEdit(project)}
-            >
+            <button type="button" className="project-card-edit" onClick={() => onEdit(project)}>
                 ✎
             </button>
-            <button type="button" className="project-card-delete" onClick={() => onDelete(project)}> x </button>
+            <button type="button" className="project-card-delete" onClick={() => onDelete(project)}>
+                {' '}
+                x{' '}
+            </button>
         </li>
     );
 };

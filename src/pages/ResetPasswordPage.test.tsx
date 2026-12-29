@@ -21,10 +21,12 @@ it('shows an error when the passwords are different', async () => {
 
 it('sends the token from the link with the new password', async () => {
     let sent: unknown;
-    server.use(http.post(`${API}/auth/reset-password`, async ({ request }) => {
-        sent = await request.json();
-        return new HttpResponse(null, { status: 204 });
-    }));
+    server.use(
+        http.post(`${API}/auth/reset-password`, async ({ request }) => {
+            sent = await request.json();
+            return new HttpResponse(null, { status: 204 });
+        }),
+    );
 
     await fillForm('newpass1');
 

@@ -1,6 +1,6 @@
-import { DragEvent, useId, useState } from "react";
-import { Task, TaskStatus } from "../types/api";
-import TaskCard, { TaskCardHandlers } from "./TaskCard";
+import { DragEvent, useId, useState } from 'react';
+import { Task, TaskStatus } from '../types/api';
+import TaskCard, { TaskCardHandlers } from './TaskCard';
 
 interface Props extends TaskCardHandlers {
     status: TaskStatus;
@@ -40,14 +40,12 @@ const TaskColumn = ({ status, title, tasks, emptyText, onDropTask, ...cardHandle
         >
             <h2 className="column-title" id={headingId}>
                 <span>{title}</span>
-                <span className="column-count">
-                    {tasks.length}
-                </span>
+                <span className="column-count">{tasks.length}</span>
             </h2>
 
             {tasks.length > 0 && (
                 <ul className="task-list">
-                    {tasks.map(task => (
+                    {tasks.map((task) => (
                         <TaskCard key={task.id} task={task} {...cardHandlers} />
                     ))}
                 </ul>

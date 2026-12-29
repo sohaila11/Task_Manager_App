@@ -21,10 +21,12 @@ it('saves the session after login', () => {
 
 it('sends the token with the request', async () => {
     let header: string | null = null;
-    server.use(http.get(`${API}/projects`, ({ request }) => {
-        header = request.headers.get('Authorization');
-        return HttpResponse.json({ projects: [] });
-    }));
+    server.use(
+        http.get(`${API}/projects`, ({ request }) => {
+            header = request.headers.get('Authorization');
+            return HttpResponse.json({ projects: [] });
+        }),
+    );
 
     await loadProjects();
 
@@ -56,7 +58,10 @@ it('gives a clear message when the server cannot be reached', async () => {
 
     const { error } = await loadProjects();
 
-    expect(error).toMatchObject({ status: null, message: expect.stringContaining('Could not reach the server') });
+    expect(error).toMatchObject({
+        status: null,
+        message: expect.stringContaining('Could not reach the server'),
+    });
 });
 
 it('keeps the current user when a login has a wrong password', async () => {

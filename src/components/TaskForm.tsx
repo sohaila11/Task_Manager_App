@@ -1,11 +1,11 @@
-import { ChangeEvent, FormEvent, useState } from "react";
-import { CreateTaskData, FieldErrors, Task, TaskStatus, TaskPriority } from "../types/api";
-import { TaskErrors, validateTask } from "../utils/validation";
-import { PRIORITY_ICONS, PRIORITY_OPTIONS, STATUS_OPTIONS } from "../utils/taskOptions";
+import { ChangeEvent, FormEvent, useState } from 'react';
+import { CreateTaskData, FieldErrors, Task, TaskStatus, TaskPriority } from '../types/api';
+import { TaskErrors, validateTask } from '../utils/validation';
+import { PRIORITY_ICONS, PRIORITY_OPTIONS, STATUS_OPTIONS } from '../utils/taskOptions';
 
 interface Props {
-    task: Task | null;            
-    assignees: string[];            
+    task: Task | null;
+    assignees: string[];
     submitting: boolean;
     serverError: string | null;
     serverFieldErrors: FieldErrors | null;
@@ -19,8 +19,8 @@ interface FormValues {
     description: string;
     status: TaskStatus;
     priority: TaskPriority;
-    due_date: string;       
-    assignee_name: string;   
+    due_date: string;
+    assignee_name: string;
 }
 
 const toFormValues = (task: Task | null): FormValues => ({
@@ -32,22 +32,33 @@ const toFormValues = (task: Task | null): FormValues => ({
     assignee_name: task?.assignee_name ?? '',
 });
 
-const TaskForm = ({ task, assignees, submitting, serverError, serverFieldErrors, onSubmit, onCancel, onChange}: Props) =>{
-    const [form, setForm] = useState<FormValues>(()=> toFormValues(task));
+const TaskForm = ({
+    task,
+    assignees,
+    submitting,
+    serverError,
+    serverFieldErrors,
+    onSubmit,
+    onCancel,
+    onChange,
+}: Props) => {
+    const [form, setForm] = useState<FormValues>(() => toFormValues(task));
     const [errors, setErrors] = useState<TaskErrors>({});
 
     const errorFor = (name: keyof FormValues) => errors[name] ?? serverFieldErrors?.[name];
     const titleError = errorFor('title');
     const dueError = errorFor('due_date');
 
-    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const handleChange = (
+        e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+    ) => {
         const { name, value } = e.target;
-        setForm(prev => ({ ...prev, [name]: value }));
+        setForm((prev) => ({ ...prev, [name]: value }));
         setErrors({});
         onChange?.();
     };
 
-     const handleSubmit = (e: FormEvent) => {
+    const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
         const found = validateTask(form);
         setErrors(found);
@@ -62,10 +73,14 @@ const TaskForm = ({ task, assignees, submitting, serverError, serverFieldErrors,
             assignee_name: form.assignee_name.trim() || null,
         });
     };
-    
-     return (
+
+    return (
         <form className="task-form" onSubmit={handleSubmit} noValidate>
-            {serverError && <div className="auth-alert" role="alert">{serverError}</div>}
+            {serverError && (
+                <div className="auth-alert" role="alert">
+                    {serverError}
+                </div>
+            )}
 
             <div className="form-group">
                 <label htmlFor="task-title">Title *</label>
@@ -82,16 +97,28 @@ const TaskForm = ({ task, assignees, submitting, serverError, serverFieldErrors,
             <div className="form-row">
                 <div className="form-group">
                     <label htmlFor="task-status">Status</label>
-                    <select id="task-status" name="status" value={form.status} onChange={handleChange}>
-                        {STATUS_OPTIONS.map(o => (
-                            <option key={o.value} value={o.value}>{o.label}</option>
+                    <select
+                        id="task-status"
+                        name="status"
+                        value={form.status}
+                        onChange={handleChange}
+                    >
+                        {STATUS_OPTIONS.map((o) => (
+                            <option key={o.value} value={o.value}>
+                                {o.label}
+                            </option>
                         ))}
                     </select>
                 </div>
                 <div className="form-group">
                     <label htmlFor="task-priority">Priority</label>
-                    <select id="task-priority" name="priority" value={form.priority} onChange={handleChange}>
-                        {PRIORITY_OPTIONS.map(o => (
+                    <select
+                        id="task-priority"
+                        name="priority"
+                        value={form.priority}
+                        onChange={handleChange}
+                    >
+                        {PRIORITY_OPTIONS.map((o) => (
                             <option key={o.value} value={o.value}>
                                 {PRIORITY_ICONS[o.value]} {o.label}
                             </option>
@@ -124,7 +151,9 @@ const TaskForm = ({ task, assignees, submitting, serverError, serverFieldErrors,
                         autoComplete="off"
                     />
                     <datalist id="task-assignee-options">
-                        {assignees.map(name => <option key={name} value={name} />)}
+                        {assignees.map((name) => (
+                            <option key={name} value={name} />
+                        ))}
                     </datalist>
                 </div>
             </div>

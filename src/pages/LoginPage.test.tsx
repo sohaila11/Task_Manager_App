@@ -12,12 +12,13 @@ const fillForm = async (password: string) => {
 };
 
 beforeEach(() => {
-    renderAt('/login', (
+    renderAt(
+        '/login',
         <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/dashboard" element={<p>Dashboard page</p>} />
-        </Routes>
-    ));
+        </Routes>,
+    );
 });
 
 it('shows errors when the form is empty', async () => {

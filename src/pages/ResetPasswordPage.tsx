@@ -12,8 +12,8 @@ const ResetPasswordPage = () => {
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
-        setErrors(prev => ({ ...prev, [name]: undefined }));
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        setErrors((prev) => ({ ...prev, [name]: undefined }));
         reset();
     };
 
@@ -31,8 +31,12 @@ const ResetPasswordPage = () => {
             <main className="auth-page">
                 <div className="auth-card">
                     <h1 className="auth-title">Password changed</h1>
-                    <p className="auth-success" role="status">You can now sign in with your new password.</p>
-                    <p className="auth-footer"><Link to="/login">Go to sign in</Link></p>
+                    <p className="auth-success" role="status">
+                        You can now sign in with your new password.
+                    </p>
+                    <p className="auth-footer">
+                        <Link to="/login">Go to sign in</Link>
+                    </p>
                 </div>
             </main>
         );
@@ -43,21 +47,41 @@ const ResetPasswordPage = () => {
             <form className="auth-card" onSubmit={handleSubmit} noValidate>
                 <h1 className="auth-title">Reset password</h1>
                 <p className="auth-subtitle">Choose a new password</p>
-                {error && <div className="auth-alert" role="alert">{error.message}</div>}
+                {error && (
+                    <div className="auth-alert" role="alert">
+                        {error.message}
+                    </div>
+                )}
                 <div className="form-group">
                     <label htmlFor="password">New password:</label>
-                    <input type="password" id="password" name="password" value={formData.password} onChange={handleChange} />
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        value={formData.password}
+                        onChange={handleChange}
+                    />
                     {errors.password && <span className="field-error">{errors.password}</span>}
                 </div>
                 <div className="form-group">
                     <label htmlFor="confirmPassword">Confirm password:</label>
-                    <input type="password" id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} />
-                    {errors.confirmPassword && <span className="field-error">{errors.confirmPassword}</span>}
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        value={formData.confirmPassword}
+                        onChange={handleChange}
+                    />
+                    {errors.confirmPassword && (
+                        <span className="field-error">{errors.confirmPassword}</span>
+                    )}
                 </div>
                 <button className="btn-primary" type="submit" disabled={isLoading}>
                     {isLoading ? 'Saving...' : 'Save new password'}
                 </button>
-                <p className="auth-footer"><Link to="/forgot-password">Ask for a new link</Link></p>
+                <p className="auth-footer">
+                    <Link to="/forgot-password">Ask for a new link</Link>
+                </p>
             </form>
         </main>
     );
