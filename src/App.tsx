@@ -3,7 +3,7 @@ import { store } from './store/store';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import DashBoardPage from './pages/DashboardPage';
+import DashboardPage from './pages/DashboardPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/AppLayout';
 import ProjectPage from './pages/ProjectPage';
@@ -21,7 +21,7 @@ const App = () => (
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route element={<ProtectedRoute/>}>
       <Route element={<AppLayout />}>
-      <Route path="/dashboard" element={<DashBoardPage />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/projects/:id" element={<ProjectPage/>} />
       </Route>
       </Route>

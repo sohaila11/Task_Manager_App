@@ -1,5 +1,4 @@
 import { http, HttpResponse } from 'msw';
-import { MAX_PROJECT_NAME } from '../utils/validation';
 import {
   validateDueDate,
   validateEmail,

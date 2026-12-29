@@ -25,9 +25,9 @@ export const validatePassword = ({password}: {password: string}): { password?: s
   return {};
 };
 
-export const validateLogin = ({email, password}: LoginData): LoginErrors => ({
-  ...validateEmail({ email }),
-  ...validatePassword({ password }),
+export const validateLogin = ({ email, password }: LoginData): LoginErrors => ({
+    ...validateEmail({ email }),
+    ...(password ? {} : { password: 'Password is required' }),
 });
 
 export const validateName = ({name}: {name: string}): { name?: string } =>

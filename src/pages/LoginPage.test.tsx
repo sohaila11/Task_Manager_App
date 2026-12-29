@@ -41,3 +41,10 @@ it('opens the dashboard after a good login', async () => {
 
     expect(await screen.findByText('Dashboard page')).toBeInTheDocument();
 });
+
+it('sends a short password to the server instead of rejecting it', async () => {
+    await fillForm('123');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
+    expect(screen.queryByText('Password must be at least 6 characters')).not.toBeInTheDocument();
+});

@@ -4,7 +4,6 @@ import {validateLogin, type LoginErrors} from '../utils/validation';
 import { useLoginMutation } from '../api/authApi';
 import { toFormErrors } from '../api/failure';
 import { useAppSelector } from '../store/hooks';
-import '../index.scss';
 
 
 const LoginPage = () => {
